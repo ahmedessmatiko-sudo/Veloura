@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Studio desk — VELOURA Internal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f5e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e110b'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fc3300' font-family='Arial Black'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/main.css?v=72">
+<style>
+.desk-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 26px; align-items: start; }
+.desk-nav { position: sticky; top: 90px; display: grid; gap: 6px; }
+.desk-nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: 13.5px; font-weight: 600; padding: 12px 15px; border-radius: 14px; border: 1.5px solid transparent; background: transparent; color: var(--ink); transition: all .2s; }
+.desk-nav button:hover { background: var(--white); }
+.desk-nav button.active { background: var(--surface-invert); color: var(--on-invert); }
+.desk-nav button .badge { margin-left: auto; background: var(--orange); color: #fff; font-size: 11px; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; padding: 0 6px; }
+.film-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+.film-card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.film-card video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #0e110b; display: block; }
+.film-card .film-meta { padding: 13px; }
+.film-card .film-meta b { display: block; font-size: 14px; margin-bottom: 4px; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 13px; }
+.bar-row span:first-child { min-width: 130px; }
+.bar-row .bar { flex: 1; height: 10px; background: var(--cream); border-radius: 6px; overflow: hidden; }
+.bar-row .bar i { display: block; height: 100%; background: var(--orange); border-radius: 6px; }
+.view { display: none; } .view.active { display: block; animation: panelIn .4s var(--ease-out); }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.kpi b { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--accent-text); display: block; line-height: 1.05; }
+.kpi span { font-size: 12px; letter-spacing: .01em; color: var(--mute); }
+.modal-veil { display: none; position: fixed; inset: 0; background: rgba(14,17,11,.5); z-index: 150; backdrop-filter: blur(5px); padding: 3vh 3vw; overflow: auto; }
+.modal-veil.open { display: block; }
+.modal-card { max-width: 1040px; margin: 0 auto; position: relative; }
+.q-items { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+.q-items td { padding: 8px 4px; border-bottom: 1px dashed var(--line); }
+.q-items td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow-y: auto; padding: 6px; margin-bottom: 12px; }
+.chat-msg { max-width: 80%; padding: 11px 15px; border-radius: 18px; font-size: 13.5px; }
+.chat-msg.client { align-self: flex-start; background: var(--cream); border: 1px solid var(--line); }
+.chat-msg.team { align-self: flex-end; background: var(--surface-invert); color: var(--on-invert); }
+.chat-msg small { display: block; font-size: 10.5px; opacity: .6; margin-top: 4px; }
+.thread-list { display: grid; gap: 8px; }
+.thread-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 13px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--cream); cursor: pointer; transition: border-color .2s; font-size: 14px; }
+.thread-item:hover, .thread-item.active { border-color: var(--accent-text); }
+.activity-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; align-items: baseline; }
+.activity-item .a-kind { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); min-width: 92px; }
+.milestone-row { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; margin-top: 8px; }
+@media (max-width: 980px) { .desk-layout { grid-template-columns: 1fr; } .desk-nav { position: static; display: flex; overflow-x: auto; padding-bottom: 6px; } .desk-nav button { white-space: nowrap; width: auto; } .kpi-row { grid-template-columns: 1fr 1fr; } }
+</style>
+<link rel="stylesheet" href="/css/workspace.css">
+</head>
+<body class="app-shell admin-workspace">
+
+<nav class="app-nav">
+  <div class="wrap app-nav-inner">
+    <a class="logo" href="/"><span class="logo-mark" style="background: var(--surface-invert); color: var(--accent-text)">V</span> VELOURA <span style="font-family:var(--font-body); font-size:10px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color: var(--accent-text); margin-left:8px">Studio desk</span></a>
+    <div style="display:flex; gap:10px; align-items:center">
+      <button class="theme-btn" data-theme-toggle aria-label="Switch theme"></button>
+      <span id="deskLive" class="v-live off" style="display:none"><i></i>Live</span>
+      <button class="v-bell" id="bellBtn" style="display:none" title="Notifications" aria-label="Notifications" aria-expanded="false"><span class="ic" data-icon="bell"></span><span class="v-bell-count" id="bellCount" style="display:none">0</span></button>
+      <button class="btn btn-outline btn-sm" id="paletteBtn" style="display:none" title="Search views and actions (Ctrl+K)" aria-label="Search views and actions"><span class="kbd">Ctrl</span><span class="kbd">K</span></button>
+      <a class="btn btn-outline btn-sm" href="/" aria-label="Back to site"><span class="ic" data-icon="arrowLeft"></span><span class="btn-txt">Site</span></a>
+      <button class="btn btn-ink btn-sm" id="logoutBtn" style="display:none" aria-label="Log out"><span class="ic" data-icon="logout"></span><span class="btn-txt">Log out</span></button>
+    </div>
+  </div>
+</nav>
+
+<main class="app-main">
+  <div class="wrap">
+
+    <!-- login -->
+    <div class="panel login-card" id="loginPanel">
+      <span class="tag">Restricted · Team only</span>
+      <h2 class="display" style="margin:18px 0 10px; font-size:36px">Studio operations</h2>
+      <p class="fine" style="margin-bottom:22px">Sign in to manage projects, approvals and billing.</p>
+      <form id="loginForm" style="display:grid; gap:15px">
+        <div class="field"><label for="aUser">Username</label><input id="aUser" autocomplete="username" required></div>
+        <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-orange" type="submit">Sign in →</button>
+        <span class="form-status" id="loginStatus" role="status"></span>
+      </form>
+    </div>
+
+    <!-- desk -->
+    <div id="desk" style="display:none">
+      <div class="desk-layout">
+        <label class="workspace-menu">Navigate to<select id="workspaceMenu"><optgroup label="Studio"><option value="dashboard">Dashboard</option><option value="inbox">Inbox</option><option value="activity">Activity</option></optgroup><optgroup label="Production"><option value="briefs">Briefs</option><option value="projects">Projects</option><option value="studio">AI Studio</option><option value="library">Film library</option></optgroup><optgroup label="Commercial"><option value="requests">Quote requests</option><option value="quotes">Quotes</option><option value="invoices">Invoices</option><option value="leads">Leads</option><option value="clients">Clients</option><option value="bookings">Bookings</option></optgroup><optgroup label="Management"><option value="integrations">Integrations</option><option value="settings">Settings</option><option value="outbox">Outbox</option><option value="insights">Intelligence</option><option value="reports">Reports</option></optgroup></select></label>
+<aside class="desk-nav" id="deskNav">
+<div class="nav-group-label">Studio</div>
+<button data-view="dashboard" class="active"><span class="ic" data-icon="grid"></span> Dashboard</button>
+<button data-view="inbox"><span class="ic" data-icon="message"></span> Inbox <span class="badge" id="bInbox" style="display:none"></span></button>
+<button data-view="activity"><span class="ic" data-icon="history"></span> Activity</button>
+<div class="nav-group-label">Production</div>
+<button data-view="briefs"><span class="ic" data-icon="brief"></span> Briefs <span class="badge" id="bBriefs" style="display:none"></span></button>
+<button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
+<button data-view="studio"><span class="ic" data-icon="video"></span> AI Studio <span class="badge" id="bStudio" style="display:none"></span></button>
+<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button>
+<div class="nav-group-label">Commercial</div>
+<button data-view="requests"><span class="ic" data-icon="inbox"></span> Quote requests <span class="badge" id="bRequests" style="display:none"></span></button>
+<button data-view="quotes"><span class="ic" data-icon="file"></span> Quotes</button>
+<button data-view="invoices"><span class="ic" data-icon="receipt"></span> Invoices</button>
+<button data-view="leads"><span class="ic" data-icon="target"></span> Leads</button>
+<button data-view="clients"><span class="ic" data-icon="users"></span> Clients</button>
+<button data-view="bookings"><span class="ic" data-icon="calendar"></span> Bookings</button>
+<div class="nav-group-label">Management</div>
+<button data-view="integrations"><span class="ic" data-icon="plug"></span> Integrations</button>
+<button data-view="settings"><span class="ic" data-icon="settings"></span> Settings</button>
+<button data-view="outbox"><span class="ic" data-icon="mail"></span> Outbox</button>
+<button data-view="insights"><span class="ic" data-icon="chart"></span> Intelligence</button>
+<button data-view="reports"><span class="ic" data-icon="download"></span> Reports</button></aside>
+        <div>
+
+          <!-- dashboard -->
+          <section class="view active" id="view-dashboard">
+            <header class="workspace-heading"><h1>Production desk</h1></header>
+            <div class="operations-grid">
+              <section class="panel priority-panel"><h2>Needs attention</h2><div class="attention-list" id="dashAttention"></div></section>
+              <section class="panel"><h2>Latest activity</h2><div id="dashActivity"></div></section>
+            </div>
+            <section class="metrics-block"><h2>Studio performance</h2><div class="kpi-wall"><div class="kpi-row" id="dashKpis"></div><div class="kpi-row" id="dashKpis2"></div></div></section>
+          </section>
+
+          <!-- quote requests -->
+          <section class="view" id="view-requests">
+            <div class="panel">
+              <span class="tag">Inbound</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Quote requests</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Received</th><th>Brand / contact</th><th>Collection</th><th>Options</th><th>Status</th><th></th></tr></thead>
+                <tbody id="requestsBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- leads -->
+          <section class="view" id="view-leads">
+            <div class="panel">
+              <span class="tag">Pipeline</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Consultation leads</h2>
+              <div class="toolbar">
+                <input id="leadSearch" placeholder="Search…" style="flex:1; min-width:180px">
+                <select id="leadStatus"><option value="">All statuses</option><option>new</option><option>contacted</option><option>qualified</option><option>proposal</option><option>won</option><option>lost</option></select>
+                <select id="leadPriority"><option value="">All priorities</option><option value="haute">Haute</option><option value="signature">Signature</option><option value="standard">Standard</option></select>
+                <select id="leadSort"><option value="">Newest</option><option value="score">Top score</option></select>
+                <button class="btn btn-outline btn-sm" id="leadRefresh" aria-label="Refresh leads"><span class="ic" data-icon="refresh"></span></button>
+                <button class="btn btn-orange btn-sm" id="leadExport">⬇ CSV</button>
+              </div>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Received</th><th>Contact</th><th>Brand</th><th>Collection</th><th>Score</th><th>Status</th><th></th></tr></thead>
+                <tbody id="leadsBody"></tbody>
+              </table></div>
+              <p class="fine" id="leadCount" style="margin-top:12px"></p>
+            </div>
+          </section>
+
+          <!-- quotes -->
+          <section class="view" id="view-quotes">
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+                <div><span class="tag">Commercial</span><h2 class="display" style="font-size:32px; margin-top:14px">Quotes</h2></div>
+                <button class="btn btn-orange btn-sm" id="newQuoteBtn">+ New quote</button>
+              </div>
+              <div class="toolbar" style="margin-top:16px">
+                <select id="quoteFilter"><option value="">All</option><option>draft</option><option>sent</option><option>accepted</option><option>declined</option></select>
+                <button class="btn btn-outline btn-sm" id="quoteRefresh" aria-label="Refresh quotes"><span class="ic" data-icon="refresh"></span></button>
+              </div>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Created</th><th>Client</th><th>Collection</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody id="quotesBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- projects -->
+          <section class="view" id="view-projects">
+            <div class="panel">
+              <span class="tag">Production</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Projects</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Started</th><th>Brand</th><th>Collection</th><th>Progress</th><th>Status</th><th></th></tr></thead>
+                <tbody id="projectsBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- invoices -->
+          <section class="view" id="view-invoices">
+            <div class="panel">
+              <span class="tag">Billing</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Invoices</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Issued</th><th>Brand</th><th>Label</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <tbody id="invoicesBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- clients -->
+          <section class="view" id="view-clients">
+            <div class="panel">
+              <span class="tag">Accounts</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Clients</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Since</th><th>Brand</th><th>Contact</th><th>Email</th><th>Quotes</th><th>Projects</th></tr></thead>
+                <tbody id="clientsBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- inbox -->
+          <section class="view" id="view-inbox">
+            <div class="panel">
+              <h1 class="inbox-title">Inbox</h1>
+              <div id="inboxGrid">
+                <aside class="conversation-rail"><h2>Conversations</h2><div class="thread-list" id="threadList"></div></aside>
+                <div class="conversation-pane">
+                  <header id="threadHeading" hidden><h2 id="threadBrand"></h2><span id="threadAddress"></span></header>
+                  <div class="chat-box" id="threadBox"><p class="fine" style="text-align:center">Select a conversation.</p></div>
+                  <form class="chat-form" id="replyForm" style="display:none">
+                    <input id="replyInput" aria-label="Reply to client" placeholder="Write a reply…" maxlength="2000" required>
+                    <button class="btn btn-orange" type="submit">Send</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- bookings -->
+          <section class="view" id="view-bookings">
+            <div class="panel">
+              <span class="tag">Calendar</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Strategy salons</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>When</th><th>Brand</th><th>Email</th><th>Reference</th><th>Status</th></tr></thead>
+                <tbody id="bookingsBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- AI studio -->
+          <section class="view" id="view-studio">
+            <div class="kpi-row" id="aiKpis"></div>
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+                <div><span class="tag">Veloura Render Lab</span><h2 class="display" style="font-size:32px; margin-top:14px">AI Creator Studio</h2></div>
+                <button class="btn btn-orange btn-sm" id="newGenBtn">+ New generation</button>
+              </div>
+              <p class="fine" style="margin-top:8px" id="aiProviderNote"></p>
+              <div class="toolbar" style="margin-top:14px">
+                <input id="aiSearch" placeholder="Search product, brand, id…" style="flex:1; min-width:180px">
+                <select id="aiStatusFilter"><option value="">All statuses</option><option>queued</option><option>running</option><option>delivered</option><option>qc_failed</option><option>failed</option><option>cancelled</option></select>
+                <button class="btn btn-outline btn-sm" id="aiRefresh" aria-label="Refresh generations"><span class="ic" data-icon="refresh"></span></button>
+              </div>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Created</th><th>Product</th><th>Style / format</th><th>Progress</th><th>QC</th><th>Status</th><th></th></tr></thead>
+                <tbody id="aiJobsBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- intelligence -->
+          <section class="view" id="view-insights">
+            <div class="kpi-row" id="insKpisAdmin"></div>
+            <div class="panel">
+              <span class="tag">Conversion</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Commercial intelligence</h2>
+              <div id="insFunnel"></div>
+              <div class="kpi-row" id="insRates" style="margin-top:16px"></div>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Revenue trend · last 6 months</h3>
+              <div id="insTrend"></div>
+              <p class="fine" style="margin-top:10px">Orange = collected · ink = invoiced</p>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Top clients by collected revenue</h3>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Client</th><th>Collected</th><th>Projects</th><th>Films</th></tr></thead>
+                <tbody id="insClients"></tbody>
+              </table></div>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Film production mix</h3>
+              <div id="insFilmsAdmin"></div>
+            </div>
+          </section>
+
+          <!-- film library -->
+          <section class="view" id="view-library">
+            <div class="panel">
+              <span class="tag">All productions</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 16px">Film library</h2>
+              <div class="toolbar">
+                <input id="libSearchA" placeholder="Search product, brand, client…" style="flex:1; min-width:180px">
+                <select id="libStatusA"><option value="all">All statuses</option><option>delivered</option><option>running</option><option>queued</option><option>qc_failed</option></select>
+                <select id="libClientA"><option value="all">All clients</option></select>
+              </div>
+              <div class="film-grid" id="libGridA"></div>
+            </div>
+          </section>
+
+          <!-- briefs -->
+          <section class="view" id="view-briefs">
+            <div class="panel">
+              <span class="tag">Creative intake</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Client briefs</h2>
+              <div id="briefListA" style="display:grid; gap:12px"></div>
+            </div>
+          </section>
+
+          <!-- reports -->
+          <section class="view" id="view-reports">
+            <div class="panel" style="max-width:760px">
+              <span class="tag">Exports</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 12px">Reports</h2>
+              <p class="fine">Download current platform data as CSV. Includes leads, quotes, invoices, clients, films and client briefs.</p>
+              <div id="reportButtons" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px"></div>
+            </div>
+          </section>
+
+          <!-- activity -->
+          <section class="view" id="view-activity">
+            <div class="panel">
+              <span class="tag">Audit</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Activity log</h2>
+              <div id="activityList"></div>
+            </div>
+          </section>
+
+          <!-- integrations -->
+          <section class="view" id="view-integrations">
+            <div class="panel">
+              
+              <h2 class="display" style="font-size:32px; margin:14px 0 8px">Integrations</h2>
+              <p class="fine" style="margin-bottom:18px">Choose a video engine or copy assistant to configure its connection and model.</p>
+              <div class="config-menu" aria-label="Integration categories"><button type="button" data-config-target="connections" aria-pressed="true">Studio services</button><button type="button" data-config-target="engines" aria-pressed="false">Video engines</button><button type="button" data-config-target="copy" aria-pressed="false">Copy assistants</button></div><div id="integrationsBody"></div>
+            </div>
+          </section>
+
+          <!-- outbox -->
+          <section class="view" id="view-outbox">
+            <div class="panel">
+              <span class="tag">Email delivery</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 8px">Outbox</h2>
+              <p class="fine" style="margin-bottom:18px">Every transactional email is logged here. In demo mode messages are captured locally; set a provider key to deliver for real.</p>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Kind</th><th>Provider</th><th>Status</th><th></th></tr></thead>
+                <tbody id="outboxBody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <!-- settings -->
+          <section class="view" id="view-settings">
+            <div class="panel" style="max-width:760px">
+              <span class="tag">Desk</span>
+              <h2 class="display" style="font-size:32px; margin:14px 0 18px">Settings</h2>
+              <div id="settingsBody"></div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- AI generation builder modal -->
+    <div class="modal-veil" id="genModal">
+      <div class="panel modal-card">
+        <button class="btn btn-outline btn-sm" id="closeGen" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">New generation</span>
+        <h3 style="margin:14px 0 4px">Direct an AI creator film</h3>
+        <p class="fine">Premium pipeline: concept → casting → storyboard → render → grade → QC gates → 4K HDR master.</p>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="field"><label for="gProduct">Product *</label><input id="gProduct" placeholder="e.g. Aurora Serum"></div>
+          <div class="field"><label for="gBrand">Brand</label><input id="gBrand" placeholder="e.g. DermaPure"></div>
+          <div class="field"><label>Style preset</label><select id="gPreset"></select></div>
+          <div class="field"><label>Format</label><select id="gAspect"></select></div>
+          <div class="field"><label for="gDuration">Duration (sec)</label><input id="gDuration" type="number" value="5" min="3" max="60"></div>
+          <div class="field"><label for="gProvider">Video engine</label><select id="gProvider"></select></div>
+          <div class="field full"><label>Model</label><select id="gModel"></select><span class="fine" id="gProviderNote"></span></div>
+          <div class="field full"><label for="gPersona">Creator persona</label><input id="gPersona" placeholder="e.g. skincare-savvy creator, late 20s, warm & credible"></div>
+          <div class="field full"><label for="gScene">Scene</label><input id="gScene" placeholder="e.g. sunlit bathroom vanity, morning routine"></div>
+          <div class="field full"><label>Hook (first-frame energy)</label><select id="gHook"><option value="">Auto-select from library</option></select></div>
+          <div class="field full"><label>Must-show beats (one per line, max 8)</label><textarea id="gBeats" style="min-height:80px" placeholder="texture close-up&#10;application routine&#10;before/after glow"></textarea></div>
+          <div class="field full"><label>CTA</label><select id="gCta"><option value="">Auto-select from library</option></select></div>
+          <div class="field full"><label for="gRef">Reference image URL (optional)</label><input id="gRef" placeholder="https://…"></div>
+          <div class="field full"><label>Link to project (optional)</label><select id="gProject"><option value="">— none —</option></select></div>
+        </div>
+        <div class="pkg-alt" style="margin-top:14px" id="gPresetDesc"></div>
+        <button class="btn btn-orange" id="gCreate" style="margin-top:16px">Start generation →</button>
+        <label class="field writer-choice">Script assistant<select id="gWriter"></select></label>
+        <button class="btn btn-outline" id="gCopyAssist" type="button" style="margin-top:16px">Draft copy with AI</button>
+        <span class="form-status" id="gStatus" style="display:block; margin-top:10px"></span>
+      </div>
+    </div>
+
+    <!-- AI job detail modal -->
+    <div class="modal-veil" id="genDetail">
+      <div class="panel modal-card">
+        <button class="btn btn-outline btn-sm" id="closeGenDetail" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag" id="gdTag">Generation</span>
+        <h3 style="margin:14px 0 4px" id="gdTitle">—</h3>
+        <p class="fine" id="gdMeta">—</p>
+        <div class="score-bar" style="width:100%; height:10px; margin-top:14px"><i id="gdProgress" style="width:0%"></i></div>
+        <p class="fine" style="margin-top:6px" id="gdStage">—</p>
+        <div id="gdQc" style="margin-top:16px"></div>
+        <div id="gdMaster" style="margin-top:16px"></div>
+        <div id="gdDeliverables" style="margin-top:16px"></div>
+        <details style="margin-top:16px">
+          <summary class="fine" style="cursor:pointer; font-weight:700">Compiled prompt</summary>
+          <pre id="gdPrompt" style="white-space:pre-wrap; font-size:12px; background:var(--cream); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:10px; max-height:220px; overflow:auto"></pre>
+        </details>
+        <details style="margin-top:10px">
+          <summary class="fine" style="cursor:pointer; font-weight:700">Event log</summary>
+          <div id="gdEvents" style="margin-top:10px"></div>
+        </details>
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" id="gdCancel">Cancel</button>
+          <button class="btn btn-orange btn-sm" id="gdRetry">Re-queue</button>
+          <button class="btn btn-outline btn-sm" id="gdDelete" style="color:#c22b00">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- quote detail / builder modal -->
+    <div class="modal-veil" id="quoteModal">
+      <div class="panel modal-card">
+        <button class="btn btn-outline btn-sm" id="closeQuote" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag" id="qmTag">Quote</span>
+        <h3 style="margin:14px 0 4px" id="qmTitle">—</h3>
+        <p class="fine" id="qmMeta">—</p>
+        <div id="qmBuilder" style="display:none; margin-top:16px">
+          <div class="form-grid">
+            <div class="field"><label for="qbEmail">Client email *</label><input id="qbEmail" type="email"></div>
+            <div class="field"><label for="qbBrand">Brand</label><input id="qbBrand"></div>
+            <div class="field"><label>Collection</label><select id="qbPkg"><option value="spark">Étincelle</option><option value="glow" selected>Lumière</option><option value="aurora">Aurore</option><option value="atelier">Haute Couture</option></select></div>
+            <div class="field"><label for="qbValid">Valid days</label><input id="qbValid" type="number" value="14" min="1" max="90"></div>
+            <label class="check-row"><input type="checkbox" id="qbAlt"> L3 bonus variant</label>
+            <label class="check-row"><input type="checkbox" id="qbStd"> Atelier Review</label>
+            <label class="check-row"><input type="checkbox" id="qbAds"> Ad authorization</label>
+            <label class="check-row"><input type="checkbox" id="qbRush"> Priority window</label>
+            <div class="field full"><label for="qbDisc">Courtesy discount %</label><input id="qbDisc" type="number" value="0" min="0" max="50"></div>
+          </div>
+          <button class="btn btn-orange" id="qbCreate" style="margin-top:16px">Create draft quote →</button>
+          <span class="form-status" id="qbStatus"></span>
+        </div>
+        <div id="qmDetail" style="display:none">
+          <table class="q-items" id="qmItems"></table>
+          <div class="q-total" style="display:flex; justify-content:space-between; align-items:baseline"><b>Total</b><b id="qmTotal" style="font-family:var(--font-display); font-size:32px; color: var(--accent-text)">—</b></div>
+          <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap">
+            <button class="btn btn-orange btn-sm" id="qmSend">Send to client →</button>
+            <button class="btn btn-outline btn-sm" id="qmDelete" style="color:#c22b00">Delete draft</button>
+          </div>
+          <div class="pkg-alt" id="qmTemp" style="display:none; margin-top:16px"></div>
+          <div style="margin-top:18px">
+            <label class="fine" style="font-weight:700">Internal note</label>
+            <div style="display:flex; gap:10px; margin-top:8px">
+              <input id="qmNote" placeholder="Team-only note…" style="flex:1; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+              <button class="btn btn-outline btn-sm" id="qmAddNote">Add</button>
+            </div>
+            <div class="note-list" id="qmNotes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- lead modal -->
+    <div class="modal-veil" id="leadModal">
+      <div class="panel modal-card" style="max-width:640px">
+        <button class="btn btn-outline btn-sm" id="closeLead" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">Lead dossier</span>
+        <h3 style="margin:14px 0 4px" id="lmName">—</h3>
+        <p class="fine" id="lmMeta">—</p>
+        <p style="font-size:14px; color:var(--mute); margin-top:14px" id="lmGoals">—</p>
+        <div style="display:flex; gap:10px; align-items:center; margin-top:20px; flex-wrap:wrap">
+          <select id="lmStatus" style="font:inherit; padding:10px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+            <option>new</option><option>contacted</option><option>qualified</option><option>proposal</option><option>won</option><option>lost</option>
+          </select>
+          <button class="btn btn-orange btn-sm" id="lmSave">Save status</button>
+          <button class="btn btn-outline btn-sm" id="lmQuote">Create quote →</button>
+          <button class="btn btn-outline btn-sm" id="lmDelete" style="color:#c22b00">Delete</button>
+        </div>
+        <div style="margin-top:18px">
+          <div style="display:flex; gap:10px">
+            <input id="lmNote" placeholder="Internal note…" style="flex:1; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+            <button class="btn btn-outline btn-sm" id="lmAddNote">Add</button>
+          </div>
+          <div class="note-list" id="lmNotes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- project modal -->
+    <div class="modal-veil" id="projModal">
+      <div class="panel modal-card">
+        <button class="btn btn-outline btn-sm" id="closeProj" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">Production</span>
+        <h3 style="margin:14px 0 4px" id="pmTitle">—</h3>
+        <p class="fine" id="pmMeta">—</p>
+        <h4 style="margin-top:18px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Milestones (click to toggle)</h4>
+        <div id="pmMilestones"></div>
+        <h4 style="margin-top:18px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Deliverables</h4>
+        <div id="pmDeliverables"></div>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+          <input id="pmDlLabel" placeholder="Deliverable label…" style="flex:1; min-width:160px; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+          <input id="pmDlLink" placeholder="Link (optional)" style="flex:1; min-width:160px; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+          <button class="btn btn-orange btn-sm" id="pmAddDl">Add</button>
+        </div>
+        <h4 style="margin-top:18px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Issue invoice</h4>
+        <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap">
+          <input id="pmInvLabel" placeholder="Label (e.g. Final balance 50%)" style="flex:2; min-width:180px; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+          <input id="pmInvAmount" type="number" placeholder="Amount $" style="flex:1; min-width:110px; font:inherit; font-size:13.5px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream)">
+          <button class="btn btn-orange btn-sm" id="pmIssue">Issue</button>
+        </div>
+        <span class="form-status" id="pmStatus" style="display:block; margin-top:10px"></span>
+      </div>
+    </div>
+
+    <!-- invoice editor -->
+    <div class="modal-veil" id="invoiceModal">
+      <div class="panel modal-card" style="max-width:640px">
+        <button class="btn btn-outline btn-sm" id="closeInvoice" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">Billing</span>
+        <h3 style="margin:14px 0 4px" id="imTitle">Invoice</h3>
+        <p class="fine" id="imMeta">—</p>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="field full"><label for="imLabel">Label</label><input id="imLabel"></div>
+          <div class="field"><label for="imAmount">Amount (USD)</label><input id="imAmount" type="number" min="1"></div>
+          <div class="field"><label for="imDue">Due date</label><input id="imDue" type="date"></div>
+          <div class="field"><label>Status</label><select id="imStatus"><option>due</option><option>overdue</option><option>paid</option><option>void</option></select></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap">
+          <button class="btn btn-orange btn-sm" id="imSave">Save changes</button>
+          <button class="btn btn-outline btn-sm" id="imPaid">Mark paid</button>
+          <a class="btn btn-outline btn-sm" id="imPrint" target="_blank" rel="noopener">Print</a>
+        </div>
+        <span class="form-status" id="imStatusMsg" style="display:block; margin-top:10px"></span>
+      </div>
+    </div>
+
+    <!-- client dossier -->
+    <div class="modal-veil" id="clientModal">
+      <div class="panel modal-card">
+        <button class="btn btn-outline btn-sm" id="closeClient" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">Client</span>
+        <h3 style="margin:14px 0 4px" id="cmTitle">—</h3>
+        <p class="fine" id="cmMeta">—</p>
+        <div class="kpi-row" id="cmKpis" style="margin-top:16px"></div>
+        <div class="form-grid" style="margin-top:8px">
+          <div class="field"><label for="cmName">Contact name</label><input id="cmName"></div>
+          <div class="field"><label for="cmBrand">Brand</label><input id="cmBrand"></div>
+          <div class="field"><label for="cmPhone">Phone</label><input id="cmPhone"></div>
+          <div class="field"><label for="cmSite">Website</label><input id="cmSite"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap">
+          <button class="btn btn-orange btn-sm" id="cmSave">Save profile</button>
+          <span class="form-status" id="cmStatus"></span>
+        </div>
+        <h4 style="margin-top:20px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Quotes</h4>
+        <div id="cmQuotes" style="display:grid; gap:8px; margin-top:8px"></div>
+        <h4 style="margin-top:18px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Projects</h4>
+        <div id="cmProjects" style="display:grid; gap:8px; margin-top:8px"></div>
+        <h4 style="margin-top:18px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Invoices</h4>
+        <div id="cmInvoices" style="display:grid; gap:8px; margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- outbox email preview -->
+    <div class="modal-veil" id="emailModal">
+      <div class="panel modal-card" style="max-width:760px">
+        <button class="btn btn-outline btn-sm" id="closeEmail" style="position:absolute; top:16px; right:16px" aria-label="Close"><span class="ic" data-icon="x"></span></button>
+        <span class="tag">Outbox</span>
+        <h3 style="margin:14px 0 4px" id="emSubject">—</h3>
+        <p class="fine" id="emMeta">—</p>
+        <iframe id="emFrame" sandbox="" title="Email preview" style="width:100%; height:60vh; border:1px solid var(--line); border-radius:12px; background:#fff; margin-top:14px"></iframe>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- notifications panel -->
+<div class="v-notif-panel" id="notifPanel" style="display:none">
+  <div class="v-notif-head"><b>Notifications</b><button class="btn btn-outline btn-sm" id="notifReadAll">Mark all read</button></div>
+  <div class="v-notif-list" id="notifList"></div>
+</div>
+
+<!-- command palette (light popover) -->
+<div class="v-pop" id="palette" style="display:none">
+  <div class="v-palette">
+    <input class="v-palette-input" id="paletteInput" placeholder="Jump to a view or action…" autocomplete="off">
+    <div class="v-palette-list" id="paletteList"></div>
+    <div class="v-palette-foot fine"><span class="kbd">↑</span> <span class="kbd">↓</span> navigate · <span class="kbd">Enter</span> open · <span class="kbd">Esc</span> close</div>
+  </div>
+</div>
+
+<script src="/js/core.js?v=72"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + new Intl.NumberFormat('en-US').format(Math.round(n));
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const fmtSlot = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let token = sessionStorage.getItem('veloura:adminToken') || null;
+  let currentQuote = null, currentLead = null, currentProj = null, currentThread = null;
+  let debounce;
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
+    if (res.status === 401 && token) { logout(); throw new Error('Session expired.'); }
+    return res;
+  }
+  function setBadge(id, n) { const el = $(id); el.style.display = n ? '' : 'none'; el.textContent = n; }
+
+  /* auth */
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#loginStatus'); st.textContent = 'Signing in…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: $('#aUser').value, password: $('#aPass').value }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      token = out.token; sessionStorage.setItem('veloura:adminToken', token);
+      showDesk();
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  function logout() { token = null; sessionStorage.removeItem('veloura:adminToken'); $('#loginPanel').style.display = ''; $('#desk').style.display = 'none'; $('#logoutBtn').style.display = 'none'; $('#bellBtn').style.display = 'none'; $('#paletteBtn').style.display = 'none'; $('#deskLive').style.display = 'none'; $('#notifPanel').style.display = 'none'; $('#palette').style.display = 'none'; if (liveConn) { liveConn.close(); liveConn = null; } }
+  $('#logoutBtn').addEventListener('click', async () => { try { await api('/api/admin/logout', { method: 'POST' }); } catch {} logout(); });
+  function showDesk() {
+    $('#loginPanel').style.display = 'none'; $('#desk').style.display = ''; $('#logoutBtn').style.display = '';
+    $('#bellBtn').style.display = ''; $('#paletteBtn').style.display = ''; $('#deskLive').style.display = '';
+    loadDashboard();
+    switchView('dashboard');
+    loadNotifs();
+    startLive();
+  }
+  $('#workspaceMenu').addEventListener('change', (event) => switchView(event.target.value));
+  function switchView(name) {
+    $('#workspaceMenu').value = name;
+    $$('#deskNav button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    ({ dashboard: loadDashboard, requests: loadRequests, leads: loadLeads, quotes: loadQuotes, projects: loadProjects, invoices: loadInvoices, clients: loadClients, inbox: loadInbox, bookings: loadBookings, studio: loadStudio, insights: loadInsightsAdmin, library: loadLibraryAdmin, briefs: loadBriefsAdmin, reports: loadReports, activity: loadActivity, integrations: loadIntegrations, outbox: loadOutbox, settings: loadSettings }[name] || (() => {}))();
+  }
+  $$('#deskNav button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  /* dashboard */
+  async function loadDashboard() {
+    try {
+      const [ps, ls] = await Promise.all([api('/api/admin/platform-stats').then((r) => r.json()), api('/api/admin/stats').then((r) => r.json())]);
+      $('#dashKpis').innerHTML = `
+        <div class="kpi"><b>${money(ps.revenuePaid)}</b><span>Revenue collected</span></div>
+        <div class="kpi"><b>${money(ps.pipelineValue)}</b><span>Pipeline (sent quotes)</span></div>
+        <div class="kpi"><b>${ps.projects.active}</b><span>Active productions</span></div>
+        <div class="kpi"><b>${ps.quotes.sent}</b><span>Quotes awaiting reply</span></div>`;
+      $('#dashKpis2').innerHTML = `
+        <div class="kpi"><b>${ls.total}</b><span>Consultation leads</span></div>
+        <div class="kpi"><b>${ps.quoteRequests}</b><span>New quote requests</span></div>
+        <div class="kpi"><b>${ps.clients}</b><span>Client accounts</span></div>
+        <div class="kpi"><b>${ps.unreadMessages}</b><span>Unread messages</span></div>`;
+      setBadge('#bRequests', ps.quoteRequests); setBadge('#bInbox', ps.unreadMessages);
+      const act = await api('/api/admin/activity?limit=8').then((r) => r.json());
+      $('#dashActivity').innerHTML = act.activity.map(activityRow).join('') || '<p class="fine">No activity yet.</p>';
+      const [drafts, invAll, qcFailed, reqs] = await Promise.all([
+        api('/api/admin/quotes?status=draft').then((r) => r.json()),
+        api('/api/admin/invoices').then((r) => r.json()),
+        api('/api/ai/admin/jobs?status=qc_failed').then((r) => r.json()),
+        api('/api/admin/quote-requests').then((r) => r.json())
+      ]);
+      const plural = (n) => n > 1 ? 's' : '';
+      const items = [];
+      const newReqs = (reqs.requests || []).filter((r) => r.status === 'new').length;
+      if (newReqs) items.push(['inbox', `${newReqs} quote request${plural(newReqs)} waiting`, 'requests']);
+      const draftN = (drafts.quotes || []).length;
+      if (draftN) items.push(['file', `${draftN} draft quote${plural(draftN)} to send`, 'quotes']);
+      const dueN = (invAll.invoices || []).filter((i) => ['due', 'overdue'].includes(i.status)).length;
+      if (dueN) items.push(['receipt', `${dueN} invoice${plural(dueN)} awaiting payment`, 'invoices']);
+      const qcN = (qcFailed.jobs || []).length;
+      if (qcN) items.push(['alert', `${qcN} film${plural(qcN)} failed quality control`, 'studio']);
+      if (ps.unreadMessages) items.push(['message', `${ps.unreadMessages} unread client message${plural(ps.unreadMessages)}`, 'inbox']);
+      $('#dashAttention').innerHTML = items.length
+        ? items.map(([ic, label, view]) => `<div class="attention-item"><span class="ic">${V.icon(ic, 16)}</span><b>${esc(label)}</b><button class="btn btn-outline btn-sm" data-goto-view="${view}">Open</button></div>`).join('')
+        : V.empty('Nothing needs attention', 'check');
+      $$('#dashAttention [data-goto-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.gotoView)));
+    } catch (e) { toast(e.message); }
+  }
+  function activityRow(a) {
+    return `<div class="activity-item" data-kind="${esc(a.kind)}" data-id="${esc(a.meta?.id || '')}" role="button" tabindex="0"><span class="a-kind">${esc(a.kind)}</span><span>${esc(a.text)}</span><small class="fine" style="margin-left:auto; white-space:nowrap">${new Date(a.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></div>`;
+  }
+
+  /* quote requests */
+  async function loadRequests() {
+    try {
+      const d = await api('/api/admin/quote-requests').then((r) => r.json());
+      $('#requestsBody').innerHTML = d.requests.map((r) => `
+        <tr data-open="request" data-id="${esc(r.id)}" data-quote="${esc(r.quoteId || '')}">
+          <td>${fmtDate(r.createdAt)}</td>
+          <td><b>${esc(r.brand)}</b><br><small>${esc(r.fullName)} · ${esc(r.email)}</small></td>
+          <td>${esc(r.packageId)}</td>
+          <td><small>${[r.altVariant && 'L3 variant', r.standardWorkflow && 'Atelier Review', r.adRights && 'ads', r.rush && 'rush'].filter(Boolean).join(', ') || '—'}</small></td>
+          <td><span class="status-pill status-${r.status === 'new' ? 'new' : 'won'}">${esc(r.status)}</span></td>
+          <td>${r.status === 'new' ? `<button class="btn btn-orange btn-sm" data-convert="${esc(r.id)}">Convert to draft</button>` : `<small class="fine">${esc(r.quoteId || '')}</small>`}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--mute); padding:30px">No requests yet.</td></tr>';
+      $$('#requestsBody [data-convert]').forEach((b) => b.addEventListener('click', async () => {
+        try {
+          const res = await api('/api/admin/quote-requests/' + b.dataset.convert + '/convert', { method: 'POST' });
+          if (!res.ok) { toast((await res.json()).error); return; }
+          const q = await res.json();
+          toast('Draft quote created', 'ok');
+          loadRequests(); openQuote(q.id);
+        } catch (e) { toast(e.message); }
+      }));
+    } catch (e) { toast(e.message); }
+  }
+
+  /* leads */
+  async function loadLeads() {
+    const q = encodeURIComponent($('#leadSearch').value.trim());
+    try {
+      const d = await api(`/api/admin/leads?q=${q}&status=${$('#leadStatus').value}&priority=${$('#leadPriority').value}&sort=${$('#leadSort').value}`).then((r) => r.json());
+      $('#leadsBody').innerHTML = d.leads.map((l) => `
+        <tr data-open="lead" data-id="${esc(l.id)}">
+          <td>${fmtDate(l.createdAt)}</td>
+          <td><b>${esc(l.fullName)}</b><br><small>${esc(l.email)}</small></td>
+          <td>${esc(l.brand)}</td>
+          <td>${esc(l.packageId || '—')}</td>
+          <td><span class="score-bar"><i style="width:${Math.min(100, l.score || 0)}%"></i></span>${l.score ?? '—'} <span class="priority-pill priority-${esc(l.priority || 'standard')}">${esc(l.priority || '')}</span></td>
+          <td><span class="status-pill status-${esc(l.status)}">${esc(l.status)}</span></td>
+          <td><button class="btn btn-outline btn-sm" data-lead="${esc(l.id)}">Open</button></td>
+        </tr>`).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--mute); padding:30px">No leads match.</td></tr>';
+      $('#leadCount').textContent = d.total + ' shown';
+      $$('#leadsBody [data-lead]').forEach((b) => b.addEventListener('click', () => openLead(b.dataset.lead)));
+    } catch (e) { toast(e.message); }
+  }
+  $('#leadSearch').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(loadLeads, 300); });
+  ['leadStatus', 'leadPriority', 'leadSort'].forEach((id) => $('#' + id).addEventListener('change', loadLeads));
+  $('#leadRefresh').addEventListener('click', loadLeads);
+  $('#leadExport').addEventListener('click', async () => {
+    const res = await api('/api/admin/export');
+    const blob = await res.blob();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'veloura-leads.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  async function openLead(id) {
+    const res = await api('/api/admin/leads/' + id);
+    if (!res.ok) return toast('Not found');
+    currentLead = await res.json();
+    $('#lmName').textContent = currentLead.fullName;
+    $('#lmMeta').textContent = `${currentLead.email} · ${currentLead.brand} · score ${currentLead.score} (${currentLead.priority})`;
+    $('#lmGoals').textContent = currentLead.goals || 'No goals provided.';
+    $('#lmStatus').value = currentLead.status;
+    renderLeadNotes();
+    V.openModal($('#leadModal'));
+  }
+  function renderLeadNotes() {
+    $('#lmNotes').innerHTML = (currentLead.notes || []).map((n) => `<div class="note-item">${esc(n.text)}<small>${esc(n.by)} · ${new Date(n.at).toLocaleString()}</small></div>`).join('') || '<p class="fine" style="margin-top:10px">No notes.</p>';
+  }
+  $('#closeLead').addEventListener('click', () => { V.closeModal($('#leadModal')); currentLead = null; });
+  $('#lmSave').addEventListener('click', async () => {
+    const res = await api('/api/admin/leads/' + currentLead.id, { method: 'PATCH', body: JSON.stringify({ status: $('#lmStatus').value }) });
+    if (!res.ok) return toast((await res.json()).error);
+    toast('Status saved'); loadLeads();
+  });
+  $('#lmAddNote').addEventListener('click', async () => {
+    const text = $('#lmNote').value.trim(); if (!text) return;
+    const res = await api('/api/admin/leads/' + currentLead.id, { method: 'PATCH', body: JSON.stringify({ note: text }) });
+    if (!res.ok) return toast('Failed');
+    currentLead = await res.json(); $('#lmNote').value = ''; renderLeadNotes();
+  });
+  $('#lmDelete').addEventListener('click', async () => {
+    if (!confirm('Delete this lead?')) return;
+    await api('/api/admin/leads/' + currentLead.id, { method: 'DELETE' });
+    V.closeModal($('#leadModal')); currentLead = null; toast('Deleted'); loadLeads();
+  });
+  $('#lmQuote').addEventListener('click', () => {
+    V.closeModal($('#leadModal'));
+    openQuoteBuilder({ email: currentLead.email, brand: currentLead.brand, pkg: currentLead.packageId });
+  });
+
+  /* quotes */
+  async function loadQuotes() {
+    try {
+      const d = await api('/api/admin/quotes?status=' + $('#quoteFilter').value).then((r) => r.json());
+      $('#quotesBody').innerHTML = d.quotes.map((q) => `
+        <tr data-open="quote" data-id="${esc(q.id)}">
+          <td>${fmtDate(q.createdAt)}</td>
+          <td><b>${esc(q.brand)}</b><br><small>${esc(q.clientEmail)}</small></td>
+          <td>${esc(q.packageName)} · ${q.videos}</td>
+          <td><b>${money(q.total)}</b></td>
+          <td><span class="status-pill status-${{ draft: 'new', sent: 'contacted', accepted: 'won', declined: 'lost', expired: 'lost' }[q.status]}">${esc(q.status)}</span></td>
+          <td><button class="btn btn-outline btn-sm" data-quote="${esc(q.id)}">Open</button></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--mute); padding:30px">No quotes.</td></tr>';
+      $$('#quotesBody [data-quote]').forEach((b) => b.addEventListener('click', () => openQuote(b.dataset.quote)));
+    } catch (e) { toast(e.message); }
+  }
+  $('#quoteFilter').addEventListener('change', loadQuotes);
+  $('#quoteRefresh').addEventListener('click', loadQuotes);
+  $('#newQuoteBtn').addEventListener('click', () => openQuoteBuilder({}));
+  function openQuoteBuilder(pre) {
+    currentQuote = null;
+    $('#qmTag').textContent = 'New quote';
+    $('#qmTitle').textContent = 'Build a proposal';
+    $('#qmMeta').textContent = 'Internal pricing — the client only sees the final sent quote.';
+    $('#qmBuilder').style.display = ''; $('#qmDetail').style.display = 'none';
+    $('#qbEmail').value = pre.email || ''; $('#qbBrand').value = pre.brand || '';
+    $('#qbPkg').value = ['spark', 'glow', 'aurora', 'atelier'].includes(pre.pkg) ? pre.pkg : 'glow';
+    $('#qbValid').value = 14; $('#qbDisc').value = 0;
+    ['qbAlt', 'qbStd', 'qbAds', 'qbRush'].forEach((id) => $('#' + id).checked = false);
+    $('#qbStatus').textContent = '';
+    V.openModal($('#quoteModal'));
+  }
+  $('#qbCreate').addEventListener('click', async () => {
+    const st = $('#qbStatus'); st.textContent = 'Creating…'; st.className = 'form-status';
+    const body = {
+      clientEmail: $('#qbEmail').value.trim(), brand: $('#qbBrand').value.trim(),
+      packageId: $('#qbPkg').value, validDays: Number($('#qbValid').value),
+      altVariant: $('#qbAlt').checked, standardWorkflow: $('#qbStd').checked,
+      adRights: $('#qbAds').checked, rush: $('#qbRush').checked, discountPercent: Number($('#qbDisc').value)
+    };
+    try {
+      const res = await api('/api/admin/quotes', { method: 'POST', body: JSON.stringify(body) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      toast('Draft created', 'ok');
+      openQuote(out.id);
+    } catch (e) { st.textContent = e.message; st.classList.add('bad'); }
+  });
+  async function openQuote(id) {
+    const res = await api('/api/admin/quotes/' + id);
+    if (!res.ok) return toast('Not found');
+    currentQuote = await res.json();
+    const q = currentQuote;
+    $('#qmTag').textContent = 'Quote · ' + q.status;
+    $('#qmTitle').textContent = `${q.packageName} for ${q.brand}`;
+    $('#qmMeta').textContent = `${q.id} · ${q.clientEmail} · ${q.videos} films · valid ${q.validDays} days`;
+    $('#qmBuilder').style.display = 'none'; $('#qmDetail').style.display = '';
+    $('#qmItems').innerHTML = q.items.map((i) => `<tr><td>${esc(i.label)}</td><td>${money(i.amount)}</td></tr>`).join('');
+    $('#qmTotal').textContent = money(q.total);
+    $('#qmSend').style.display = q.status === 'draft' ? '' : 'none';
+    $('#qmDelete').style.display = q.status === 'draft' ? '' : 'none';
+    $('#qmTemp').style.display = 'none';
+    renderQuoteNotes();
+    V.openModal($('#quoteModal'));
+  }
+  function renderQuoteNotes() {
+    $('#qmNotes').innerHTML = (currentQuote.internalNotes || []).map((n) => `<div class="note-item">${esc(n.text)}<small>${esc(n.by)} · ${new Date(n.at).toLocaleString()}</small></div>`).join('') || '<p class="fine" style="margin-top:10px">No internal notes.</p>';
+  }
+  $('#closeQuote').addEventListener('click', () => { V.closeModal($('#quoteModal')); currentQuote = null; loadQuotes(); });
+  $('#qmSend').addEventListener('click', async () => {
+    if (!confirm('Send this quote to the client? They will be able to accept it in their salon.')) return;
+    const res = await api('/api/admin/quotes/' + currentQuote.id + '/send', { method: 'POST' });
+    const out = await res.json();
+    if (!res.ok) return toast(out.error);
+    toast('Quote sent', 'ok');
+    if (out.tempPassword) {
+      $('#qmTemp').style.display = '';
+      $('#qmTemp').innerHTML = `<b>Client account provisioned.</b> Share these one-time credentials with the client (shown once):<br>Email: <code>${esc(currentQuote.clientEmail)}</code> · Temporary password: <code>${esc(out.tempPassword)}</code>`;
+    }
+    openQuote(currentQuote.id);
+  });
+  $('#qmDelete').addEventListener('click', async () => {
+    if (!confirm('Delete this draft?')) return;
+    const res = await api('/api/admin/quotes/' + currentQuote.id, { method: 'DELETE' });
+    if (!res.ok) return toast((await res.json()).error);
+    V.closeModal($('#quoteModal')); currentQuote = null; toast('Draft deleted'); loadQuotes();
+  });
+  $('#qmAddNote').addEventListener('click', async () => {
+    const text = $('#qmNote').value.trim(); if (!text || !currentQuote) return;
+    const res = await api('/api/admin/quotes/' + currentQuote.id + '/note', { method: 'POST', body: JSON.stringify({ text }) });
+    if (!res.ok) return toast('Failed');
+    $('#qmNote').value = '';
+    currentQuote = await api('/api/admin/quotes/' + currentQuote.id).then((r) => r.json());
+    renderQuoteNotes();
+  });
+
+  /* projects */
+  const P_LABEL = { kickoff: 'Kickoff', casting: 'Casting', production: 'Filming', review: 'Review', delivered: 'Delivered', closed: 'Closed' };
+  async function loadProjects() {
+    try {
+      const d = await api('/api/admin/projects').then((r) => r.json());
+      $('#projectsBody').innerHTML = d.projects.map((p) => {
+        const done = p.milestones.filter((m) => m.done).length;
+        const pct = Math.round(done / p.milestones.length * 100);
+        return `<tr data-open="project" data-id="${esc(p.id)}">
+          <td>${fmtDate(p.createdAt)}</td>
+          <td><b>${esc(p.brand)}</b><br><small>${esc(p.clientEmail)}</small></td>
+          <td>${esc(p.packageName)} · ${p.videos}</td>
+          <td><span class="score-bar"><i style="width:${pct}%"></i></span>${pct}%</td>
+          <td><span class="status-pill status-${p.status === 'delivered' ? 'won' : 'qualified'}">${P_LABEL[p.status] || p.status}</span></td>
+          <td><button class="btn btn-outline btn-sm" data-proj="${esc(p.id)}">Manage</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--mute); padding:30px">No projects — they appear when clients accept quotes.</td></tr>';
+      $$('#projectsBody [data-proj]').forEach((b) => b.addEventListener('click', () => openProject(b.dataset.proj)));
+    } catch (e) { toast(e.message); }
+  }
+  async function openProject(id) {
+    const res = await api('/api/admin/projects/' + id);
+    if (!res.ok) return toast('Not found');
+    currentProj = await res.json();
+    $('#pmTitle').textContent = `${currentProj.packageName} — ${currentProj.brand}`;
+    $('#pmMeta').textContent = `${currentProj.id} · ${currentProj.clientEmail} · ${P_LABEL[currentProj.status]}`;
+    renderProjMilestones(); renderProjDeliverables();
+    $('#pmStatus').textContent = '';
+    V.openModal($('#projModal'));
+  }
+  function renderProjMilestones() {
+    $('#pmMilestones').innerHTML = currentProj.milestones.map((m) => `
+      <div class="milestone-row">
+        <input type="checkbox" data-ms="${esc(m.key)}" ${m.done ? 'checked' : ''} style="accent-color: var(--accent-text); width:17px; height:17px">
+        <span style="${m.done ? 'opacity:.65' : ''}">${esc(m.label)}</span>
+        ${m.at ? `<small class="fine" style="margin-left:auto">${fmtDate(m.at)}</small>` : ''}
+      </div>`).join('');
+    $$('#pmMilestones [data-ms]').forEach((cb) => cb.addEventListener('change', async () => {
+      const res = await api('/api/admin/projects/' + currentProj.id + '/milestone', { method: 'POST', body: JSON.stringify({ key: cb.dataset.ms, done: cb.checked }) });
+      if (!res.ok) return toast((await res.json()).error);
+      currentProj = await api('/api/admin/projects/' + currentProj.id).then((r) => r.json());
+      $('#pmMeta').textContent = `${currentProj.id} · ${currentProj.clientEmail} · ${P_LABEL[currentProj.status]}`;
+      renderProjMilestones(); loadProjects();
+      toast('Milestone updated — status auto-advanced');
+    }));
+  }
+  function renderProjDeliverables() {
+    $('#pmDeliverables').innerHTML = currentProj.deliverables.map((d) => `
+      <div class="milestone-row"><span class="ic">${V.icon('film', 16)}</span><span>${esc(d.label)}</span>${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener" class="fine" style="margin-left:auto; color: var(--accent-text)">Open</a>` : ''}</div>`).join('') || '<p class="fine" style="margin-top:8px">None yet.</p>';
+  }
+  $('#closeProj').addEventListener('click', () => { V.closeModal($('#projModal')); currentProj = null; });
+  $('#pmAddDl').addEventListener('click', async () => {
+    const label = $('#pmDlLabel').value.trim(); if (!label || !currentProj) return;
+    const res = await api('/api/admin/projects/' + currentProj.id + '/deliverable', { method: 'POST', body: JSON.stringify({ label, link: $('#pmDlLink').value.trim() }) });
+    if (!res.ok) return toast((await res.json()).error);
+    $('#pmDlLabel').value = ''; $('#pmDlLink').value = '';
+    currentProj = await api('/api/admin/projects/' + currentProj.id).then((r) => r.json());
+    renderProjDeliverables(); toast('Deliverable added', 'ok');
+  });
+  $('#pmIssue').addEventListener('click', async () => {
+    const amount = Number($('#pmInvAmount').value);
+    const label = $('#pmInvLabel').value.trim();
+    const st = $('#pmStatus');
+    if (!(amount > 0) || !currentProj) { st.textContent = 'Enter a positive amount.'; st.className = 'form-status bad'; return; }
+    const res = await api('/api/admin/invoices', { method: 'POST', body: JSON.stringify({ projectId: currentProj.id, amount, label }) });
+    if (!res.ok) { st.textContent = (await res.json()).error; st.className = 'form-status bad'; return; }
+    $('#pmInvAmount').value = ''; $('#pmInvLabel').value = '';
+    st.textContent = 'Invoice issued'; st.className = 'form-status ok';
+    toast('Invoice issued', 'ok');
+  });
+
+  /* invoices */
+  async function loadInvoices() {
+    try {
+      const d = await api('/api/admin/invoices').then((r) => r.json());
+      $('#invoicesBody').innerHTML = d.invoices.map((i) => `
+        <tr data-open="invoice" data-id="${esc(i.id)}">
+          <td>${fmtDate(i.createdAt)}</td>
+          <td><b>${esc(i.brand)}</b></td>
+          <td>${esc(i.label)}</td>
+          <td><b>${money(i.amount)}</b></td>
+          <td><span class="status-pill status-${i.status === 'paid' ? 'won' : i.status === 'void' ? 'lost' : 'contacted'}">${esc(i.status)}</span></td>
+          <td>${['due', 'overdue'].includes(i.status) ? `<button class="btn btn-outline btn-sm" data-inv="${esc(i.id)}">Mark paid</button>` : ''}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--mute); padding:30px">No invoices.</td></tr>';
+      $$('#invoicesBody [data-inv]').forEach((b) => b.addEventListener('click', async () => {
+        const res = await api('/api/admin/invoices/' + b.dataset.inv, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) });
+        if (!res.ok) return toast('Failed');
+        toast('Marked paid', 'ok'); loadInvoices();
+      }));
+    } catch (e) { toast(e.message); }
+  }
+
+  /* clients */
+  async function loadClients() {
+    try {
+      const d = await api('/api/admin/clients').then((r) => r.json());
+      $('#clientsBody').innerHTML = d.clients.map((c) => `
+        <tr data-open="client" data-id="${esc(c.email)}">
+          <td>${fmtDate(c.createdAt)}</td>
+          <td><b>${esc(c.brand)}</b>${c.provisioned ? ' <span class="priority-pill priority-signature">provisioned</span>' : ''}</td>
+          <td>${esc(c.fullName || '—')}</td>
+          <td>${esc(c.email)}</td>
+          <td>${c.quotes}</td>
+          <td>${c.projects}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--mute); padding:30px">No client accounts yet.</td></tr>';
+    } catch (e) { toast(e.message); }
+  }
+
+  /* inbox */
+  let inboxVersion = 0, threadVersion = 0;
+  async function inboxData(path) {
+    const response = await api(path);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load the inbox.');
+    return data;
+  }
+  async function loadInbox() {
+    const version = ++inboxVersion;
+    try {
+      const d = await inboxData('/api/admin/messages');
+      if (version !== inboxVersion) return;
+      $('#threadList').innerHTML = d.threads.map(t => `
+        <button type="button" class="thread-item" data-thread="${esc(t.clientEmail)}" data-brand="${esc(t.brand || t.clientEmail)}">
+          <span class="thread-copy"><strong>${esc(t.brand || t.clientEmail)}</strong><small>${esc(t.clientEmail)}</small></span>
+          ${t.unread ? `<span class="priority-pill">${t.unread}</span>` : ''}
+        </button>`).join('') || '<p class="fine">No conversations yet.</p>';
+      const buttons = $$('#threadList [data-thread]');
+      buttons.forEach(button => button.addEventListener('click', () => openThread(button.dataset.thread)));
+      const selected = buttons.find(button => button.dataset.thread === currentThread) || buttons[0];
+      if (selected) await openThread(selected.dataset.thread);
+    } catch (error) { toast(error.message); }
+  }
+  async function openThread(email) {
+    const version = ++threadVersion;
+    if (currentThread !== email) {
+      $('#replyInput').value = '';
+      $('#threadBox').textContent = 'Loading conversation…';
+      $('#replyForm').style.display = 'none';
+    }
+    currentThread = email;
+    let selected;
+    $$('#threadList [data-thread]').forEach(button => {
+      const active = button.dataset.thread === email;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+      if (active) selected = button;
+    });
+    $('#threadBrand').textContent = selected?.dataset.brand || email;
+    $('#threadAddress').textContent = email;
+    $('#threadHeading').hidden = false;
+    try {
+      const d = await inboxData('/api/admin/messages/' + encodeURIComponent(email));
+      if (version !== threadVersion) return;
+      const box = $('#threadBox');
+      box.innerHTML = d.messages.map(m => `
+        <div class="chat-msg ${m.from === 'team' ? 'team' : 'client'}"><span>${esc(m.text)}</span><small>${m.from === 'team' ? (esc(m.by) || 'Team') : 'Client'} · ${new Date(m.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></div>`).join('') || '<p class="fine">No messages yet.</p>';
+      selected?.querySelector('.priority-pill')?.remove();
+      box.scrollTop = box.scrollHeight;
+      $('#replyForm').style.display = 'flex';
+    } catch (error) {
+      if (version === threadVersion) { $('#threadBox').textContent = error.message; $('#replyForm').style.display = 'none'; }
+    }
+  }
+  $('#replyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('#replyInput').value.trim();
+    if (!text || !currentThread) return;
+    const res = await api('/api/admin/messages', { method: 'POST', body: JSON.stringify({ clientEmail: currentThread, text }) });
+    if (!res.ok) return toast((await res.json()).error);
+    $('#replyInput').value = '';
+    openThread(currentThread);
+  });
+
+  /* bookings */
+  async function loadBookings() {
+    try {
+      const d = await api('/api/admin/bookings').then((r) => r.json());
+      $('#bookingsBody').innerHTML = d.bookings.map((b) => `
+        <tr><td><b>${fmtSlot(b.slot)}</b></td><td>${esc(b.brand)}</td><td>${esc(b.email)}</td><td><small>${esc(b.id)}</small></td><td><span class="status-pill status-won">${esc(b.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--mute); padding:30px">No salons booked.</td></tr>';
+    } catch (e) { toast(e.message); }
+  }
+
+  /* ===== AI STUDIO ===== */
+  let aiMeta = null, currentGen = null, aiPollTimer = null;
+  const STAGE_LABEL = { queued: 'Queued', concept: 'Concept & brief lock', casting: 'Casting persona', storyboard: 'Storyboard & beats', render: 'Rendering', grade: 'Color grade & audio master', qc: 'QC gates', master: '4K mastering', delivered: 'Delivered' };
+  async function loadAiMeta(force = false) {
+    if (aiMeta && !force) return aiMeta;
+    const prevProvider = $('#gProvider')?.value || '';
+    aiMeta = await api('/api/ai/meta').then((r) => r.json());
+    // populate builder selects (refresh every open so key/health changes show up)
+        const previousWriter = $('#gWriter').value;
+    $('#gWriter').innerHTML = '<option value="">Studio default</option>' + aiMeta.writers.map(w => `<option value="${esc(w.id)}">${esc(w.label)}</option>`).join('');
+    if (aiMeta.writers.some(w => w.id === previousWriter)) $('#gWriter').value = previousWriter;
+$('#gPreset').innerHTML = aiMeta.presets.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+    $('#gAspect').innerHTML = Object.entries(aiMeta.aspects).map(([id, a]) => `<option value="${id}">${esc(a.label)} (${a.ratio})</option>`).join('');
+    $('#gProvider').innerHTML = Object.values(aiMeta.providers).map((p) => `<option value="${p.id}" ${p.live ? '' : 'disabled'}>${esc(p.label)}${p.live ? '' : ' — not configured'}</option>`).join('');
+    if (prevProvider && [...$('#gProvider').options].some((o) => o.value === prevProvider && !o.disabled)) $('#gProvider').value = prevProvider;
+    updateGenModels();
+    $('#gHook').innerHTML = '<option value="">Auto-select from library</option>' + aiMeta.hooks.map((h) => `<option>${esc(h)}</option>`).join('');
+    $('#gCta').innerHTML = '<option value="">Auto-select from library</option>' + aiMeta.ctas.map((c) => `<option>${esc(c)}</option>`).join('');
+    updatePresetDesc();
+    return aiMeta;
+  }
+  function updateGenModels() {
+    const p = aiMeta?.providers?.[$('#gProvider').value];
+    const sel = $('#gModel');
+    if (!p || !sel) return;
+    const models = p.models?.length ? p.models : ['auto'];
+    sel.innerHTML = models.map((m) => `<option value="${esc(m)}" ${m === p.effectiveModel ? 'selected' : ''}>${esc(m)}${m === p.effectiveModel ? ' · configured' : ''}</option>`).join('');
+    const note = $('#gProviderNote');
+    if (note) {
+      const bits = [];
+      if (p.endpoint) bits.push('Endpoint: ' + p.endpoint);
+      if (p.id === 'gemini') bits.push('Paid billing tier required — free keys are rate-limited to 0/day.');
+      if (p.id === 'alibaba') bits.push(p.endpoint.includes('token-plan') ? 'Token-Plan key: happyhorse/wan3.0 models only.' : 'Pay-as-you-go key: classic wan2.x models.');
+      if (p.id === 'comfyui') bits.push('Local session must be running at the URL set in Integrations.');
+      if (!p.live) bits.push('Add its key/URL in Integrations to enable.');
+      note.textContent = bits.join(' ');
+    }
+  }
+  $('#gProvider').addEventListener('change', updateGenModels);
+  function updatePresetDesc() {
+    const p = aiMeta?.presets.find((x) => x.id === $('#gPreset').value);
+    $('#gPresetDesc').innerHTML = p ? `<b>${esc(p.label)}.</b> ${esc(p.desc)}` : '';
+  }
+  async function loadStudio() {
+    try {
+      await loadAiMeta();
+      const live = Object.values(aiMeta.providers).filter((p) => p.live && p.id !== 'demo');
+      $('#aiProviderNote').textContent = live.length
+        ? 'Live providers: ' + live.map((p) => p.label).join(', ')
+        : 'Demo renderer active (Veloura Render Lab). Set RUNWAY_API_KEY, KLING_API_KEY, GOOGLE_AI_API_KEY, LUMA_API_KEY or REPLICATE_API_TOKEN to enable live generation — adapters switch automatically.';
+      const s = await api('/api/ai/admin/stats').then((r) => r.json());
+      $('#aiKpis').innerHTML = `
+        <div class="kpi"><b>${s.delivered}</b><span>Films delivered</span></div>
+        <div class="kpi"><b>${s.avgQcScore ?? '—'}</b><span>Avg QC score / 100</span></div>
+        <div class="kpi"><b>${s.running + s.queued}</b><span>In pipeline</span></div>
+        <div class="kpi"><b>${s.minScore}</b><span>QC gate threshold</span></div>`;
+      setBadge('#bStudio', s.running + s.queued);
+      const q = encodeURIComponent($('#aiSearch').value.trim());
+      const d = await api(`/api/ai/admin/jobs?q=${q}&status=${$('#aiStatusFilter').value}`).then((r) => r.json());
+      $('#aiJobsBody').innerHTML = d.jobs.map((j) => {
+        const pct = Math.round((j.progress || 0) * 100);
+        const stCls = { delivered: 'won', running: 'qualified', queued: 'new', retrying: 'contacted', qc_failed: 'lost', failed: 'lost', cancelled: 'lost' }[j.status] || 'new';
+        return `<tr data-open="gen" data-id="${esc(j.id)}">
+          <td>${fmtDate(j.createdAt)}</td>
+          <td><b>${esc(j.brief.product)}</b><br><small>${esc(j.brief.brand || '')}</small></td>
+          <td><small>${esc(j.prompt?.presetLabel || j.brief.preset)} · ${esc(j.brief.aspect)} · ${j.brief.durationSec}s</small></td>
+          <td><span class="score-bar"><i style="width:${pct}%"></i></span>${pct}%<br><small class="fine">${STAGE_LABEL[j.stage] || j.stage}${j.attempt > 1 ? ' · attempt ' + j.attempt : ''}</small></td>
+          <td>${j.qc ? `<b style="color:${j.qc.passed ? '#1a7a4a' : '#c22b00'}">${j.qc.overall}</b>` : '—'}</td>
+          <td><span class="status-pill status-${stCls}">${esc(j.status)}</span></td>
+          <td><button class="btn btn-outline btn-sm" data-gen="${esc(j.id)}">Open</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--mute); padding:30px">No generations yet — direct your first AI film.</td></tr>';
+      $$('#aiJobsBody [data-gen]').forEach((b) => b.addEventListener('click', () => openGen(b.dataset.gen)));
+      // auto-refresh while anything is in flight
+      clearTimeout(aiPollTimer);
+      if (d.jobs.some((j) => ['queued', 'running', 'retrying'].includes(j.status))) {
+        aiPollTimer = setTimeout(() => { if ($('#view-studio').classList.contains('active')) loadStudio(); }, 1500);
+      }
+    } catch (e) { toast(e.message); }
+  }
+  $('#aiSearch').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(loadStudio, 300); });
+  $('#aiStatusFilter').addEventListener('change', loadStudio);
+  $('#aiRefresh').addEventListener('click', loadStudio);
+  $('#gPreset').addEventListener('change', updatePresetDesc);
+  $('#newGenBtn').addEventListener('click', async () => {
+    await loadAiMeta(true);
+    // populate project link options
+    try {
+      const pd = await api('/api/admin/projects').then((r) => r.json());
+      $('#gProject').innerHTML = '<option value="">— none —</option>' + pd.projects.map((p) => `<option value="${esc(p.id)}">${esc(p.brand)} — ${esc(p.packageName)}</option>`).join('');
+    } catch {}
+    $('#gStatus').textContent = '';
+    V.openModal($('#genModal'));
+  });
+  $('#closeGen').addEventListener('click', () => { V.closeModal($('#genModal')); });
+  $('#gCopyAssist').addEventListener('click', async () => {
+    const b = $('#gCopyAssist'); b.disabled = true; b.textContent = 'Drafting…';
+    try {
+      const r = await api('/api/ai/admin/copy-assist', { method: 'POST', body: JSON.stringify({ writer: $('#gWriter').value, product: $('#gProduct').value, brand: $('#gBrand').value, scene: $('#gScene').value, preset: $('#gPreset').value }) });
+      const d = await r.json();
+      if (!r.ok) { toast(d.error, 'bad'); return; }
+      const setSel = (sel, val) => { if (!val) return; if (![...sel.options].some((o) => o.value === val)) sel.add(new Option(val, val)); sel.value = val; };
+      setSel($('#gHook'), d.hook); setSel($('#gCta'), d.cta);
+      if (d.keyPoints?.length) $('#gBeats').value = d.keyPoints.join('\n');
+      if (d.persona) $('#gPersona').value = d.persona;
+      toast('Copy drafted with ' + d.provider, 'ok');
+    } catch (e) { toast(e.message, 'bad'); }
+    b.disabled = false; b.textContent = 'Draft copy with AI';
+  });
+  $('#gCreate').addEventListener('click', async () => {
+    const st = $('#gStatus'); st.textContent = 'Queueing…'; st.className = 'form-status';
+    const body = {
+      product: $('#gProduct').value.trim(), brand: $('#gBrand').value.trim(),
+      preset: $('#gPreset').value, aspect: $('#gAspect').value,
+      durationSec: Number($('#gDuration').value), provider: $('#gProvider').value, model: $('#gModel').value,
+      creatorPersona: $('#gPersona').value.trim(), scene: $('#gScene').value.trim(),
+      hook: $('#gHook').value, cta: $('#gCta').value,
+      keyPoints: $('#gBeats').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      referenceImageUrl: $('#gRef').value.trim(), projectId: $('#gProject').value
+    };
+    try {
+      const res = await api('/api/ai/admin/jobs', { method: 'POST', body: JSON.stringify(body) });
+      const out = await res.json();
+      if (!res.ok) {
+        st.textContent = out.fields ? Object.values(out.fields).join(' ') : out.error;
+        st.classList.add('bad'); return;
+      }
+      V.closeModal($('#genModal'));
+      toast('Generation queued', 'ok');
+      $('#gProduct').value = ''; $('#gBeats').value = '';
+      loadStudio(); openGen(out.id);
+    } catch (e) { st.textContent = e.message; st.classList.add('bad'); }
+  });
+  async function openGen(id) {
+    const res = await api('/api/ai/admin/jobs/' + id);
+    if (!res.ok) return toast('Not found');
+    currentGen = await res.json();
+    renderGenDetail();
+    V.openModal($('#genDetail'));
+    // live poll while modal open and job active
+    clearInterval(currentGen?._poll);
+    if (['queued', 'running', 'retrying'].includes(currentGen.status)) {
+      const poll = setInterval(async () => {
+        if ($('#genDetail').style.display === 'none') return clearInterval(poll);
+        const r = await api('/api/ai/admin/jobs/' + id);
+        if (!r.ok) return clearInterval(poll);
+        currentGen = await r.json();
+        renderGenDetail();
+        if (!['queued', 'running', 'retrying'].includes(currentGen.status)) { clearInterval(poll); loadStudio(); }
+      }, 1200);
+    }
+  }
+  function renderGenDetail() {
+    const j = currentGen;
+    $('#gdTag').textContent = 'Generation · ' + j.status;
+    $('#gdTitle').textContent = j.brief.product + (j.brief.brand ? ' — ' + j.brief.brand : '');
+    $('#gdMeta').textContent = `${j.id} · ${j.prompt?.presetLabel || j.brief.preset} · ${j.brief.aspect} · ${j.brief.durationSec}s · ${j.engine.provider}/${j.engine.model} · attempt ${j.attempt}/${j.maxAttempts}`;
+    $('#gdProgress').style.width = Math.round((j.progress || 0) * 100) + '%';
+    $('#gdStage').textContent = (STAGE_LABEL[j.stage] || j.stage) + (j.error ? ' · ' + j.error : '');
+    $('#gdQc').innerHTML = j.qc ? `
+      <h4 style="font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Quality gates — overall <b style="color:${j.qc.passed ? '#1a7a4a' : '#c22b00'}">${j.qc.overall}/100</b></h4>
+      ${j.qc.gateReport.map((g) => `
+        <div class="milestone-row"><span style="min-width:150px">${esc(g.label)}</span>
+          <span class="score-bar" style="flex:1"><i style="width:${g.score}%; background:${g.pass ? 'var(--orange)' : '#c22b00'}"></i></span>
+          <b style="min-width:44px; text-align:right">${g.score}</b><span class="ic" style="color:${g.pass ? '#1a7a4a' : '#c22b00'}">${V.icon(g.pass ? 'check' : 'x', 14)}</span>
+        </div>`).join('')}` : '';
+    $('#gdMaster').innerHTML = j.master ? `
+      <h4 style="font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Premium master</h4>
+      <div class="pkg-alt" style="margin-top:8px"><b>${esc(j.master.master.resolution)}</b> · ${esc(j.master.master.codec)} · ${j.master.master.frameRate}fps${j.master.master.hdr ? ' · HDR (' + esc(j.master.master.colorSpace) + ')' : ''} · ${j.master.master.bitrateMbps} Mbps</div>
+      ${j.master.pipeline.map((s) => `<div class="milestone-row"><span class="a-kind" style="font-size:10px; font-weight:700; text-transform:uppercase; color: var(--accent-text); min-width:130px">${esc(s.step)}</span><span class="fine">${esc(s.detail)}</span></div>`).join('')}` : '';
+    const filmUrl = (j.videoUrl || j.deliverables?.find((d) => /\.(mp4|webm|mov)(\?|$)/.test(d.url || ''))?.url);
+    $('#gdDeliverables').innerHTML = j.deliverables?.length ? `
+      ${filmUrl ? `<video src="${esc(filmUrl)}" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:14px;margin:12px 0;background:#000"></video>` : ''}
+      <h4 style="font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--mute)">Deliverables (${j.deliverables.length})</h4>
+      ${j.deliverables.map((d) => `<div class="milestone-row"><span class="ic">${V.icon('film', 16)}</span><span>${esc(d.label)}</span><a class="btn btn-outline btn-sm" style="margin-left:auto" href="${esc(d.url)}" target="_blank" rel="noopener">Open</a></div>`).join('')}` : '';
+    if (j.warnings?.length) $('#gdDeliverables').insertAdjacentHTML('afterbegin', `<div class="fine" style="margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--cream-2);border:1px solid var(--line)"><b>Adjusted for ${esc(j.engine?.provider || 'engine')}:</b> ${j.warnings.map(esc).join(' · ')}</div>`);
+    $('#gdPrompt').textContent = j.prompt?.positive || '';
+    $('#gdEvents').innerHTML = (j.events || []).map((e) => `<div class="activity-item"><span class="fine" style="min-width:120px">${new Date(e.at).toLocaleTimeString()}</span><span>${esc(e.text)}</span></div>`).join('');
+    $('#gdCancel').style.display = ['queued', 'running', 'retrying'].includes(j.status) ? '' : 'none';
+    $('#gdRetry').style.display = ['failed', 'qc_failed', 'cancelled'].includes(j.status) ? '' : 'none';
+    $('#gdDelete').style.display = ['delivered', 'failed', 'cancelled', 'qc_failed'].includes(j.status) ? '' : 'none';
+  }
+  $('#closeGenDetail').addEventListener('click', () => { V.closeModal($('#genDetail')); currentGen = null; loadStudio(); });
+  $('#gdCancel').addEventListener('click', async () => {
+    if (!currentGen || !confirm('Cancel this generation?')) return;
+    const res = await api('/api/ai/admin/jobs/' + currentGen.id + '/cancel', { method: 'POST' });
+    if (!res.ok) return toast((await res.json()).error);
+    toast('Cancelled'); openGen(currentGen.id);
+  });
+  $('#gdRetry').addEventListener('click', async () => {
+    if (!currentGen) return;
+    const res = await api('/api/ai/admin/jobs/' + currentGen.id + '/retry', { method: 'POST' });
+    if (!res.ok) return toast((await res.json()).error);
+    toast('Generation re-queued', 'ok'); openGen(currentGen.id);
+  });
+  $('#gdDelete').addEventListener('click', async () => {
+    if (!currentGen || !confirm('Delete this generation record?')) return;
+    const res = await api('/api/ai/admin/jobs/' + currentGen.id, { method: 'DELETE' });
+    if (!res.ok) return toast((await res.json()).error);
+    V.closeModal($('#genDetail')); currentGen = null; toast('Deleted'); loadStudio();
+  });
+
+  /* activity */
+  async function loadActivity() {
+    try {
+      const d = await api('/api/admin/activity?limit=100').then((r) => r.json());
+      $('#activityList').innerHTML = d.activity.map(activityRow).join('') || '<p class="fine">No activity.</p>';
+    } catch (e) { toast(e.message); }
+  }
+
+  /* ----- intelligence, film library, briefs, reports ----- */
+  const ADMIN_PRESETS = {
+    'ugc-selfie': 'UGC Selfie Story', 'cinematic-product': 'Cinematic Product Film',
+    'haul-unboxing': 'Haul / Unboxing', 'demo-tutorial': 'Demo / How-To', 'gift-guide': 'Gift Guide'
+  };
+  const adminPresetLabel = (id) => ADMIN_PRESETS[id] || id || '—';
+
+  async function loadInsightsAdmin() {
+    try {
+      const d = await api('/api/admin/insights').then((r) => r.json());
+      const f = d.finance || {};
+      $('#insKpisAdmin').innerHTML = `
+        <div class="kpi"><b>${money(f.paid || 0)}</b><span>Collected revenue</span></div>
+        <div class="kpi"><b>${money(f.due || 0)}</b><span>Outstanding</span></div>
+        <div class="kpi"><b>${d.rates.collectionRate}%</b><span>Collection rate</span></div>
+        <div class="kpi"><b>${d.rates.winRate}%</b><span>Quote win rate</span></div>
+        <div class="kpi"><b>${d.films.delivered}</b><span>Films delivered</span></div>
+        <div class="kpi"><b>${d.films.avgQc}/100</b><span>Average QC</span></div>`;
+      const funnelMax = Math.max(1, ...d.funnel.map((x) => x.value));
+      $('#insFunnel').innerHTML = d.funnel.map((x) => `<div class="bar-row"><span>${esc(x.label)}</span><span class="bar"><i style="width:${Math.round(x.value / funnelMax * 100)}%"></i></span><b>${x.value}</b></div>`).join('');
+      $('#insRates').innerHTML = `
+        <div class="kpi"><b>${d.rates.requestToQuote}%</b><span>Request → quote</span></div>
+        <div class="kpi"><b>${d.rates.cycleDays}d</b><span>Avg decision cycle</span></div>
+        <div class="kpi"><b>${d.briefs}</b><span>New briefs</span></div>`;
+      const trendMax = Math.max(1, ...f.trend.flatMap((m) => [m.revenue, m.invoiced]));
+      $('#insTrend').innerHTML = f.trend.map((m) => `
+        <div class="bar-row"><span>${esc(m.month)}</span>
+          <span class="bar" title="Invoiced ${money(m.invoiced)}"><i style="width:${Math.round(m.invoiced / trendMax * 100)}%;background: var(--surface-invert)"></i></span>
+          <span class="bar" title="Collected ${money(m.revenue)}"><i style="width:${Math.round(m.revenue / trendMax * 100)}%"></i></span>
+          <b style="min-width:80px;text-align:right">${money(m.revenue)}</b></div>`).join('');
+      $('#insClients').innerHTML = d.topClients.map((c) => `<tr data-open="client" data-id="${esc(c.email)}"><td><b>${esc(c.brand)}</b><br><small class="fine">${esc(c.email)}</small></td><td>${money(c.spend)}</td><td>${c.projects}</td><td>${c.films}</td></tr>`).join('') || '<tr><td colspan="4" class="fine">No clients yet.</td></tr>';
+      const mixMax = Math.max(1, ...Object.values(d.films.byPreset));
+      $('#insFilmsAdmin').innerHTML = Object.entries(d.films.byPreset).map(([k, v]) => `<div class="bar-row"><span>${esc(adminPresetLabel(k))}</span><span class="bar"><i style="width:${Math.round(v / mixMax * 100)}%"></i></span><b>${v}</b></div>`).join('') || '<p class="fine">No delivered films yet.</p>';
+    } catch (e) { toast(e.message); }
+  }
+
+  let libraryAdminJobs = [];
+  async function loadLibraryAdmin() {
+    try {
+      const d = await api('/api/ai/admin/jobs').then((r) => r.json());
+      libraryAdminJobs = d.jobs || [];
+      if ($('#libClientA').options.length === 1) {
+        const emails = [...new Set(libraryAdminJobs.map((j) => j.owner?.email).filter(Boolean))].sort();
+        $('#libClientA').insertAdjacentHTML('beforeend', emails.map((e) => `<option value="${esc(e)}">${esc(e)}</option>`).join(''));
+      }
+      renderLibraryAdmin();
+    } catch (e) { toast(e.message); }
+  }
+  function renderLibraryAdmin() {
+    const q = ($('#libSearchA').value || '').toLowerCase().trim();
+    const st = $('#libStatusA').value, cl = $('#libClientA').value;
+    const rows = libraryAdminJobs.filter((j) => (st === 'all' || j.status === st) && (cl === 'all' || j.owner?.email === cl) && (!q || [j.brief?.product, j.brief?.brand, j.owner?.email, j.id].join(' ').toLowerCase().includes(q)));
+    $('#libGridA').innerHTML = rows.length ? rows.map((j) => {
+      const v = (j.videoUrl || j.deliverables?.find((d) => /\.(mp4|webm|mov)(\?|$)/.test(d.url || ''))?.url);
+      return `<article class="film-card">${v ? `<video src="${esc(v)}" controls playsinline preload="metadata"></video>` : '<div style="aspect-ratio:9/16;display:grid;place-items:center;color:#8d8175;font-size:13px">No render yet</div>'}
+        <div class="film-meta"><b>${esc(j.brief?.product || 'Film')}</b><br><small class="fine">${esc(j.brief?.brand || '—')} · ${esc(j.status)}${j.qc?.overall ? ' · QC ' + j.qc.overall : ''}</small><br><small class="fine">${esc(j.owner?.email || 'admin')} · ${fmtDate(j.createdAt)}</small>
+        ${v ? `<div style="margin-top:10px"><a class="btn btn-outline btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Open film</a></div>` : ''}</div></article>`;
+    }).join('') : '<p class="fine">No films match these filters.</p>';
+  }
+  ['libSearchA', 'libStatusA', 'libClientA'].forEach((id) => $('#' + id).addEventListener(id === 'libSearchA' ? 'input' : 'change', renderLibraryAdmin));
+
+  async function loadBriefsAdmin() {
+    try {
+      const d = await api('/api/admin/briefs').then((r) => r.json());
+      setBadge('#bBriefs', d.briefs.filter((b) => b.status === 'new').length);
+      $('#briefListA').innerHTML = d.briefs.length ? d.briefs.map((b) => `
+        <div class="panel" style="background:var(--cream);box-shadow:none">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+            <div><b style="font-size:16px">${esc(b.product)}</b><br><small class="fine">${esc(b.clientName || b.clientEmail)} · ${esc(b.brand || '')} · ${esc(adminPresetLabel(b.preset))} · ${esc(b.priority)} · ${fmtDate(b.createdAt)}</small></div>
+            <span class="status-pill status-${b.status === 'new' ? 'new' : b.status === 'reviewing' ? 'qualified' : b.status === 'scheduled' ? 'won' : 'lost'}">${esc(b.status)}</span>
+          </div>
+          ${b.goals ? `<p class="fine" style="margin:10px 0">${esc(b.goals)}</p>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${['reviewing', 'scheduled', 'declined'].map((s) => `<button class="btn btn-outline btn-sm" data-brief-status="${esc(b.id)}" data-status="${s}">${s}</button>`).join('')}
+          </div>
+        </div>`).join('') : '<p class="fine">No client briefs yet.</p>';
+      $$('#briefListA [data-brief-status]').forEach((btn) => btn.addEventListener('click', async () => {
+        const r = await api('/api/admin/briefs/' + btn.dataset.briefStatus + '/status', { method: 'POST', body: JSON.stringify({ status: btn.dataset.status }) });
+        if (r.ok) { toast('Brief updated'); loadBriefsAdmin(); }
+      }));
+    } catch (e) { toast(e.message); }
+  }
+
+  function loadReports() {
+    if ($('#reportButtons').children.length) return;
+    const kinds = [['leads', 'Leads'], ['quotes', 'Quotes'], ['invoices', 'Invoices'], ['clients', 'Clients'], ['films', 'Films'], ['briefs', 'Briefs']];
+    $('#reportButtons').innerHTML = kinds.map(([k, label]) => `<button class="btn btn-outline btn-sm" data-report="${k}"><span class="ic">${V.icon('download', 14)}</span> ${label} CSV</button>`).join('');
+    $$('#reportButtons [data-report]').forEach((b) => b.addEventListener('click', async () => {
+      const r = await api('/api/admin/reports?kind=' + b.dataset.report);
+      if (!r.ok) { toast('Export failed'); return; }
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement('a');
+      a.href = url; a.download = 'veloura-' + b.dataset.report + '.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Report downloaded');
+    }));
+  }
+
+  /* ================= v6.4: everything opens, everything edits ================= */
+  let currentInvoice = null, currentClientEmail = null;
+
+  async function openInvoice(id) {
+    try {
+      const d = await api('/api/admin/invoices').then((r) => r.json());
+      const inv = d.invoices.find((x) => x.id === id);
+      if (!inv) return toast('Invoice not found', 'bad');
+      currentInvoice = inv;
+      $('#imTitle').textContent = inv.label;
+      $('#imMeta').textContent = `${inv.id} · ${inv.brand} · ${inv.clientEmail}`;
+      $('#imLabel').value = inv.label; $('#imAmount').value = inv.amount;
+      $('#imDue').value = (inv.dueAt || '').slice(0, 10); $('#imStatus').value = inv.status;
+      $('#imPrint').href = '/api/invoices/' + inv.id + '/print?token=' + encodeURIComponent(token);
+      const locked = inv.status === 'paid' || inv.status === 'void';
+      ['#imLabel', '#imAmount', '#imDue'].forEach((s) => { $(s).disabled = locked; });
+      $('#imStatus').disabled = inv.status === 'paid';
+      $('#imPaid').style.display = ['due', 'overdue'].includes(inv.status) ? '' : 'none';
+      $('#imStatusMsg').textContent = locked ? 'Paid invoices are locked; issue a new invoice for changes.' : '';
+      V.openModal($('#invoiceModal'));
+    } catch (e) { toast(e.message, 'bad'); }
+  }
+  $('#closeInvoice').addEventListener('click', () => V.closeModal($('#invoiceModal')));
+  $('#imSave').addEventListener('click', async () => {
+    if (!currentInvoice) return;
+    const body = { label: $('#imLabel').value, amount: Number($('#imAmount').value), dueAt: $('#imDue').value, status: $('#imStatus').value };
+    try {
+      const res = await api('/api/admin/invoices/' + currentInvoice.id, { method: 'PATCH', body: JSON.stringify(body) });
+      const out = await res.json();
+      if (!res.ok) { $('#imStatusMsg').textContent = out.error; $('#imStatusMsg').className = 'form-status bad'; return; }
+      $('#imStatusMsg').textContent = 'Saved'; $('#imStatusMsg').className = 'form-status ok';
+      toast('Invoice updated', 'ok'); loadInvoices(); V.closeModal($('#invoiceModal'));
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+  $('#imPaid').addEventListener('click', async () => {
+    if (!currentInvoice) return;
+    const res = await api('/api/admin/invoices/' + currentInvoice.id, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) });
+    if (!res.ok) return toast((await res.json()).error, 'bad');
+    toast('Marked paid', 'ok'); loadInvoices(); V.closeModal($('#invoiceModal'));
+  });
+
+  async function openClient(email) {
+    try {
+      const d = await api('/api/admin/clients/' + encodeURIComponent(email)).then((r) => r.json());
+      currentClientEmail = email;
+      const c = d.client;
+      $('#cmTitle').textContent = c.brand || c.fullName || c.email;
+      $('#cmMeta').textContent = `${c.email} · client since ${fmtDate(c.createdAt)}`;
+      $('#cmKpis').innerHTML = `
+        <div class="kpi"><b>${money(d.spend)}</b><span>Collected</span></div>
+        <div class="kpi"><b>${d.quotes.length}</b><span>Quotes</span></div>
+        <div class="kpi"><b>${d.projects.length}</b><span>Projects</span></div>
+        <div class="kpi"><b>${d.films.length}</b><span>AI films</span></div>`;
+      $('#cmName').value = c.fullName || ''; $('#cmBrand').value = c.brand || '';
+      $('#cmPhone').value = c.phone || ''; $('#cmSite').value = c.website || '';
+      $('#cmStatus').textContent = '';
+      const row = (label, status, action, id) => `<div class="attention-item"><span>${esc(label)}</span>${V.pill(status)}<button class="btn btn-outline btn-sm" data-jump="${action}" data-jid="${esc(id)}">Open</button></div>`;
+      $('#cmQuotes').innerHTML = d.quotes.length ? d.quotes.map((q) => row(`${q.packageName} · ${money(q.total)}`, q.status, 'quote', q.id)).join('') : '<p class="fine">No quotes.</p>';
+      $('#cmProjects').innerHTML = d.projects.length ? d.projects.map((p) => row(`${p.packageName} · ${p.videos} films`, p.status, 'project', p.id)).join('') : '<p class="fine">No projects.</p>';
+      $('#cmInvoices').innerHTML = d.invoices.length ? d.invoices.map((i) => row(`${i.label} · ${money(i.amount)}`, i.status, 'invoice', i.id)).join('') : '<p class="fine">No invoices.</p>';
+      $$('#clientModal [data-jump]').forEach((b) => b.addEventListener('click', () => {
+        V.closeModal($('#clientModal'));
+        const k = b.dataset.jump, id = b.dataset.jid;
+        if (k === 'quote') { switchView('quotes'); openQuote(id); }
+        if (k === 'project') { switchView('projects'); openProject(id); }
+        if (k === 'invoice') { switchView('invoices'); openInvoice(id); }
+      }));
+      V.openModal($('#clientModal'));
+    } catch (e) { toast(e.message, 'bad'); }
+  }
+  async function openClientById(id) {
+    const d = await api('/api/admin/clients').then((r) => r.json());
+    const c = d.clients.find((x) => x.id === id);
+    if (c) openClient(c.email);
+  }
+  $('#closeClient').addEventListener('click', () => V.closeModal($('#clientModal')));
+  $('#cmSave').addEventListener('click', async () => {
+    if (!currentClientEmail) return;
+    try {
+      const res = await api('/api/admin/clients/' + encodeURIComponent(currentClientEmail), { method: 'PATCH', body: JSON.stringify({ fullName: $('#cmName').value, brand: $('#cmBrand').value, phone: $('#cmPhone').value, website: $('#cmSite').value }) });
+      const out = await res.json();
+      if (!res.ok) { $('#cmStatus').textContent = out.error; $('#cmStatus').className = 'form-status bad'; return; }
+      $('#cmStatus').textContent = 'Saved'; $('#cmStatus').className = 'form-status ok';
+      toast('Client profile updated', 'ok'); loadClients();
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+
+  async function openEmail(id) {
+    try {
+      const d = await api('/api/admin/outbox').then((r) => r.json());
+      const m = d.messages.find((x) => x.id === id);
+      if (!m) return toast('Message not found', 'bad');
+      $('#emSubject').textContent = m.subject;
+      $('#emMeta').textContent = `${m.to} · ${m.provider} · ${m.status} · ${fmtDate(m.at)}`;
+      $('#emFrame').srcdoc = m.html || `<p style="font-family:sans-serif;padding:20px">${esc(m.preview || m.text || '')}</p>`;
+      V.openModal($('#emailModal'));
+    } catch (e) { toast(e.message, 'bad'); }
+  }
+  $('#closeEmail').addEventListener('click', () => V.closeModal($('#emailModal')));
+
+  function navigateActivity(kind, id) {
+    if (kind === 'quote' && id) { switchView('quotes'); openQuote(id); return; }
+    if (kind === 'quote_request') { switchView('requests'); return; }
+    if (kind === 'project' && id) { switchView('projects'); openProject(id); return; }
+    if (kind === 'invoice' && id) { switchView('invoices'); openInvoice(id); return; }
+    if (kind === 'lead' && id) { switchView('leads'); openLead(id); return; }
+    if (kind === 'ai' && id) { switchView('studio'); openGen(id); return; }
+    if (kind === 'client' && id) { switchView('clients'); openClientById(id); return; }
+    if (kind === 'brief') { switchView('briefs'); return; }
+    if (kind === 'message') { switchView('inbox'); return; }
+    if (kind === 'booking') { switchView('bookings'); return; }
+    if (kind === 'settings') { switchView('settings'); return; }
+    switchView('activity');
+  }
+
+  const KPI_GOTO = {
+    dashKpis: ['invoices', 'quotes', 'projects', 'quotes'],
+    dashKpis2: ['leads', 'requests', 'clients', 'inbox'],
+    aiKpis: ['library', 'studio', 'studio', 'integrations'],
+    insKpisAdmin: ['quotes', 'requests', 'projects', 'invoices'],
+    insRates: ['quotes', 'requests', 'projects', 'invoices']
+  };
+  function handleDeskClick(e) {
+    const kpi = e.target.closest('.kpi');
+    if (kpi && kpi.parentElement.id in KPI_GOTO) {
+      const idx = [...kpi.parentElement.children].indexOf(kpi);
+      const g = KPI_GOTO[kpi.parentElement.id][idx];
+      if (g) { switchView(g); return; }
+    }
+    if (e.target.closest('button, a, input, select, textarea, label')) return;
+    const tr = e.target.closest('tr[data-open]');
+    if (tr) {
+      const k = tr.dataset.open, id = tr.dataset.id;
+      if (k === 'lead') openLead(id);
+      else if (k === 'quote') openQuote(id);
+      else if (k === 'project') openProject(id);
+      else if (k === 'invoice') openInvoice(id);
+      else if (k === 'client') openClient(id);
+      else if (k === 'gen') openGen(id);
+      else if (k === 'email') openEmail(id);
+      else if (k === 'request') { const b = tr.querySelector('[data-convert]'); if (b) b.click(); else if (tr.dataset.quote) { switchView('quotes'); openQuote(tr.dataset.quote); } }
+      return;
+    }
+    const act = e.target.closest('.activity-item[data-kind]');
+    if (act) navigateActivity(act.dataset.kind, act.dataset.id);
+  }
+  $('#desk').addEventListener('click', handleDeskClick);
+  $('#desk').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.matches('tr[data-open], .activity-item[data-kind]')) { e.preventDefault(); handleDeskClick(e); }
+  });
+  document.addEventListener('click', (e) => {
+    const n = e.target.closest('.v-notif[data-kind]');
+    if (n) { $('#notifPanel').style.display = 'none'; navigateActivity(n.dataset.kind, n.dataset.id); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.v-notif[data-kind]')) { e.preventDefault(); $('#notifPanel').style.display = 'none'; navigateActivity(e.target.dataset.kind, e.target.dataset.id); }
+  });
+
+  /* ================= v6: realtime, notifications, integrations, outbox, settings, palette ================= */
+  let liveConn = null;
+  let notifCache = [];
+  let studioRefresh = null;
+
+  function startLive() {
+    if (liveConn) liveConn.close();
+    liveConn = V.live(() => token, {
+      onopen() { $('#deskLive').classList.remove('off'); },
+      onerror() { $('#deskLive').classList.add('off'); },
+      activity(a) {
+        const row = activityRow(a);
+        const dash = $('#dashActivity'); if (dash && $('#view-dashboard').classList.contains('active')) dash.insertAdjacentHTML('afterbegin', row);
+        const list = $('#activityList'); if (list && $('#view-activity').classList.contains('active')) list.insertAdjacentHTML('afterbegin', row);
+      },
+      notification(n) { notifCache.unshift(n); renderNotifs(); V.toast(n.title, 'info'); },
+      message() { setBadge('#bInbox', (parseInt($('#bInbox').textContent || '0', 10) + 1)); if ($('#view-inbox').classList.contains('active')) loadInbox(); },
+      'ai-job'(j) {
+        if ($('#view-studio').classList.contains('active')) { clearTimeout(studioRefresh); studioRefresh = setTimeout(loadStudio, 600); }
+        if (currentGen && currentGen.id === j.id && $('#genDetail').style.display !== 'none') { currentGen = j; renderGenDetail(j); }
+      },
+      invoice() { if ($('#view-invoices').classList.contains('active')) loadInvoices(); },
+      project() { if ($('#view-projects').classList.contains('active')) loadProjects(); }
+    });
+  }
+
+  /* notifications */
+  async function loadNotifs() {
+    try { const d = await api('/api/admin/notifications').then((r) => r.json()); notifCache = d.notifications || []; renderNotifs(); } catch {}
+  }
+  function renderNotifs() {
+    const unread = notifCache.filter((n) => !n.read).length;
+    const c = $('#bellCount'); c.style.display = unread ? '' : 'none'; c.textContent = unread;
+    $('#notifList').innerHTML = notifCache.length ? notifCache.slice(0, 40).map((n) => `
+      <div class="v-notif ${n.read ? '' : 'unread'}" data-kind="${esc(n.kind)}" data-id="${esc(n.meta?.id || n.meta?.quoteId || n.meta?.projectId || n.meta?.invoiceId || n.meta?.jobId || '')}" role="button" tabindex="0"><b>${esc(n.title)}</b><p>${esc(n.body || '')}</p><small class="fine">${V.timeAgo(n.at)} · ${esc(n.kind)}</small></div>`).join('') : V.empty('No notifications yet');
+  }
+  $('#bellBtn').addEventListener('click', () => { const p = $('#notifPanel'); p.style.display = p.style.display === 'none' ? '' : 'none'; if (p.style.display !== 'none') loadNotifs(); });
+  $('#notifReadAll').addEventListener('click', async () => { try { await api('/api/admin/notifications/read', { method: 'POST', body: '{}' }); notifCache.forEach((n) => n.read = true); renderNotifs(); } catch (e) { toast(e.message); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#notifPanel') && !e.target.closest('#bellBtn')) $('#notifPanel').style.display = 'none'; });
+
+  /* integrations */
+  let configCategory = 'engines';
+  const selectedProvider = { engines: '', copy: '' };
+  function providerPicker(category, groups) {
+    const options = Object.entries(groups).filter(([, entries]) => entries.length).map(([label, entries]) =>
+      `<optgroup label="${esc(label)}">${entries.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</optgroup>`).join('');
+    return `<label class="provider-picker">Choose a provider<select data-picker="${category}">${options}</select></label>`;
+  }
+  function showProvider(category, id) {
+    const picker = document.querySelector('[data-picker="' + category + '"]');
+    if (!picker) return;
+    picker.value = id;
+    if (!picker.value) picker.selectedIndex = 0;
+    selectedProvider[category] = picker.value;
+    const field = category === 'engines' ? 'engine' : 'llm';
+    picker.closest('section').querySelectorAll('[data-' + field + ']').forEach(card => {
+      card.hidden = card.dataset[field] !== picker.value;
+    });
+  }
+  async function saveProviderSettings(patch) {
+    const response = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(patch) });
+    if (!response.ok) throw new Error((await response.json()).error || 'Could not save settings.');
+  }
+  function selectConfig(category) {
+    configCategory = category;
+    $$('[data-config-target]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.configTarget === category)));
+    $$('[data-config-section]').forEach(panel => { panel.hidden = panel.dataset.configSection !== category; });
+  }
+  $$('[data-config-target]').forEach(b => b.addEventListener('click', () => selectConfig(b.dataset.configTarget)));
+  async function loadIntegrations() {
+    const body = $('#integrationsBody'); body.innerHTML = V.skeleton(3, 2);
+    try {
+      const [integ, setup] = await Promise.all([
+        api('/api/admin/integrations').then((r) => r.json()),
+        api('/api/ai/admin/setup').then((r) => r.json())
+      ]);
+      const s = integ.settings || {};
+      const emailLive = integ.email.live, payLive = integ.payments.live;
+      let html = `<section data-config-section="connections"><div class="v-int-grid">
+        <div class="v-int-card"><div class="v-int-top"><b><span class="ic">${V.icon('mail', 16)}</span> Email</b>${V.liveDot(emailLive)}</div>
+          <p class="fine">Provider: <b>${esc(integ.email.provider)}</b> · From: ${esc(integ.email.from)}</p>
+          <p class="fine">${emailLive ? 'Delivering via live provider.' : 'Demo mode — messages captured in the Outbox. Set RESEND_API_KEY, POSTMARK_SERVER_TOKEN or SENDGRID_API_KEY to go live.'}</p></div>
+        <div class="v-int-card"><div class="v-int-top"><b><span class="ic">${V.icon('card', 16)}</span> Payments</b>${V.liveDot(payLive)}</div>
+          <p class="fine">Stripe · mode: <b>${esc(integ.payments.mode)}</b> · webhook: ${integ.payments.webhookConfigured ? 'configured' : 'not set'}</p>
+          <p class="fine">${payLive ? 'Clients pay via hosted Stripe Checkout; the webhook settles invoices.' : 'Demo mode — “pay” marks invoices paid without a charge. Set STRIPE_SECRET_KEY (+ STRIPE_WEBHOOK_SECRET) for real payments.'}</p>
+          <p class="fine">Webhook endpoint: <code>${esc(integ.payments.webhookEndpoint)}</code></p></div>
+        <div class="v-int-card"><div class="v-int-top"><b><span class="ic">${V.icon('signal', 16)}</span> Realtime</b>${V.liveDot(true)}</div>
+          <p class="fine">${integ.realtime.totalListeners} live listener(s) · SSE channel <code>/api/events</code></p></div>
+      </div>`;
+
+      html += `</section><section data-config-section="engines">`;
+      html += (setup.notices?.length ? `<div class="v-notice-stack">${setup.notices.map((n) => `<div class="v-callout v-callout-${esc(n.level || 'warn')}"><span class="ic">${V.icon(n.level === 'bad' ? 'alert' : 'bell', 16)}</span><span>${esc(n.text)}</span><button class="btn btn-outline btn-sm" data-goto-engine="${esc(n.provider)}">Open engine</button></div>`).join('')}</div>` : '')
+        + `<details class="provider-routing"><summary>Routing and connection status</summary><div class="v-health-strip">${Object.values(setup.active).filter((p) => p.id !== 'demo').sort((a, b) => { const P = ['agnes', 'alibaba', 'gemini', 'veo', 'comfyui']; const ia = P.indexOf(a.id), ib = P.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map((p) => {
+          const h = p.health;
+          const state = !p.live ? 'off' : h ? (h.ok ? 'ok' : 'bad') : 'idle';
+          const label = !p.live ? 'not configured' : h ? (h.ok ? 'ready' : 'unreachable') : 'configured';
+          return `<button type="button" class="v-hchip v-hchip-${state}" data-goto-engine="${esc(p.id)}" title="${esc(h?.detail || p.endpoint || '')}"><i></i><span>${esc(p.label.split('·')[0].trim())}</span><small>${label}</small></button>`;
+        }).join('')}</div>`
+        + `<div class="panel" style="margin-top:20px; background:var(--cream)"><h3 style="font-size:17px; margin-bottom:12px">AI engine routing</h3>
+        <div class="form-grid">
+          <div class="field"><label>Preference</label><select id="aiPref"><option value="auto">Auto (local-first, then cloud)</option><option value="local">Local engines only first</option><option value="cloud">Cloud providers first</option></select></div>
+          <div class="field"><label>Force provider (optional)</label><select id="aiDefault"><option value="">— automatic —</option>${Object.values(setup.active).map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join('')}</select></div>
+        </div>
+        <button class="btn btn-ink btn-sm" id="aiRoutingSave" style="margin-top:14px">Save routing</button></div></details>`;
+
+      // Engines this studio relies on first; the rest fold into "More engines".
+      const engines = Object.entries(setup.providers);
+      const byKind = kind => engines.filter(([,p]) => p.kind === kind).map(([id,p]) => [id,p.label]);
+      html += providerPicker('engines', { 'Self-hosted · open source': byKind('local'), 'Cloud video': byKind('cloud'), 'Preview': byKind('demo') });
+      html += '<div class="v-engine-list">';
+      for (const [id,p] of engines) {
+        const active = setup.active[id];
+        const isLocal = p.kind === 'local';
+        const enabled = id === 'comfyui' ? s.comfyuiEnabled : id === 'mpt' ? s.mptEnabled : active.live;
+        const url = id === 'comfyui' ? s.comfyuiUrl : id === 'mpt' ? s.mptUrl : '';
+        const chosen = setup.chosenModels?.[id] || '';
+        const keyStored = (setup.storedKeys || []).includes(id);
+        html += `<div class="v-engine${active.live ? ' is-live' : ''}" data-engine="${id}">
+          <div class="v-engine-head">
+            <div><b>${esc(p.label)}</b> <span class="v-kind v-kind-${p.kind}">${p.kind}</span><div class="fine">${esc(p.strengths.join(' · '))}</div></div>
+            <div class="v-engine-status">${V.liveDot(active.live)}<span class="fine" data-test-result>${esc(active.health?.detail || '')}</span></div>
+          </div>
+          <p class="fine" style="margin:8px 0">${esc(p.setup.summary)}</p>
+          <div class="v-endpoint"><span>Submit endpoint</span><code>${esc(active.endpoint || p.baseUrl || '—')}</code></div>
+          ${isLocal ? `<div class="form-grid" style="margin:10px 0">
+              <div class="field"><label>Service URL</label><input data-url value="${esc(url)}" placeholder="${esc(p.baseUrl)}"></div>
+              <div class="field"><label>Enabled</label><label class="v-switch"><input type="checkbox" data-enable ${enabled ? 'checked' : ''}><span></span></label></div>
+              ${id === 'mpt' ? `<div class="field"><label>API key (optional)</label><input data-apikey type="password" value="" placeholder="${s.mptApiKey ? '•••• (set)' : 'x-api-key if secured'}"></div>
+              <div class="field"><label>Footage source</label><select data-source><option value="pexels">Pexels</option><option value="pixabay">Pixabay</option><option value="local">Local files</option></select></div>` : ''}
+            </div>
+            ${id === 'comfyui' ? `<div class="field" style="margin:8px 0"><label>Render profile</label><select data-profile><option value="wan-quality">Wan 2.1 — quality (30 steps)</option><option value="ltx-fast">LTX-Video distilled — fast (8 steps)</option></select></div>
+            <details style="margin:8px 0"><summary class="fine" style="cursor:pointer;font-weight:700">Custom workflow (advanced)</summary><textarea data-workflow style="width:100%;min-height:120px;margin-top:8px;font:12px monospace;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream)" placeholder="Paste ComfyUI “Save (API Format)” JSON using {{prompt}} {{negative}} {{seed}} {{width}} {{height}} {{frames}} {{fps}} tokens">${esc(s.comfyuiWorkflow || '')}</textarea></details>` : ''}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-outline btn-sm" data-test="${id}">Test connection</button>
+              ${isLocal ? `<button class="btn btn-ink btn-sm" data-save="${id}">Save & apply</button>` : ''}
+              ${p.setup.docs ? `<a class="btn btn-outline btn-sm" href="${esc(p.setup.docs)}" target="_blank" rel="noopener">Docs <span class="ic">${V.icon('external', 14)}</span></a>` : ''}
+            </div>` : `<div class="form-grid" style="margin:10px 0">
+              <div class="field"><label>API key ${keyStored ? '(stored)' : ''}</label><input data-key type="password" placeholder="${esc(p.envKey || 'not required')}" autocomplete="off"></div>
+              <div class="field"><label>Base URL (origin — API path auto-added)</label><input data-url value="${esc(setup.resolvedUrls?.[id] || p.baseUrl || '')}" autocomplete="off"></div>
+              ${id === 'agnes' ? `<div class="field"><label>Output size (Agnes 2.5 only — Flash is always 720P)</label><select data-agnes-size>${['720P', '1080P', '2K'].map((z) => `<option ${(s.agnesSize || '1080P') === z ? 'selected' : ''}>${z}</option>`).join('')}</select></div>` : ''}
+              <div class="field"><label>Model</label><select data-model>${(p.models || []).map((m) => `<option value="${esc(m)}" ${m === (active.effectiveModel || chosen) ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+              <button class="btn btn-outline btn-sm" data-refresh="${id}">Discover models</button>
+              <button class="btn btn-outline btn-sm" data-test="${id}">Test connection</button>
+              <button class="btn btn-ink btn-sm" data-savecloud="${id}">Save</button>
+            </div>`}
+          <details style="margin-top:12px"><summary class="fine" style="cursor:pointer;font-weight:700">Setup guide${p.setup.requirements ? ' · ' + esc(p.setup.requirements) : ''}</summary>
+            <ol class="v-steps">${p.setup.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+            ${p.setup.notes ? `<p class="fine" style="margin-top:8px">${esc(p.setup.notes)}</p>` : ''}
+          </details>
+        </div>`;
+      }
+      html += '</div>';
+      const writers = Object.entries(setup.llm);
+      const matching = predicate => writers.filter(([id,p]) => predicate(id,p)).map(([id,p]) => [id,p.label]);
+      html += '</section><section data-config-section="copy">' + providerPicker('copy', {
+        'Free hosted': matching(id => id === 'openrouterfree'),
+        'Self-hosted': matching((id,p) => !p.envKey),
+        'Cloud services': matching((id,p) => p.envKey && id !== 'openrouterfree')
+      }) + '<div class="v-engine-list">';
+      for (const [id, L] of Object.entries(setup.llm || {})) {
+        const chosen = setup.chosenModels?.[id] || '';
+        const keyStored = (setup.storedKeys || []).includes(id) || (id === 'alibaba-llm' && (setup.storedKeys || []).includes('alibaba'));
+        const isCloud = Boolean(L.envKey);
+        html += `<div class="v-engine" data-llm="${id}">
+          <div class="v-engine-head">
+            <div><b>${esc(L.label)}</b> <span class="v-kind v-kind-${isCloud ? 'cloud' : 'local'}">${isCloud ? 'cloud' : 'local'}</span><div class="fine">${esc(L.hint || '')}</div></div>
+            <div class="v-engine-status">${id === setup.assist?.provider ? V.pill('in use') : ''}<span class="fine" data-test-result></span></div>
+          </div>
+          <div class="form-grid" style="margin:10px 0">
+            <div class="field"><label>Endpoint URL</label><input data-lurl value="${esc(setup.resolvedUrls?.[id] || L.defaultUrl)}" autocomplete="off"></div>
+            <div class="field"><label>API key ${keyStored ? '(stored)' : ''}</label><input data-lkey type="password" placeholder="${esc(L.envKey || 'none for local')}" autocomplete="off"></div>
+            <div class="field"><label>Model ID</label><input data-lmodel list="models-${id}" value="${esc(chosen || (id === setup.assist?.provider ? setup.assist.model : '') || (id === 'openrouterfree' ? 'openrouter/free' : ''))}" placeholder="Discover models or enter a model ID"><datalist id="models-${id}"></datalist></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" data-lrefresh="${id}">Discover models</button>
+            <button class="btn btn-outline btn-sm" data-ltest="${id}">Test</button>
+            <button class="btn btn-ink btn-sm" data-lsave="${id}">Save</button>
+            <button class="btn btn-orange btn-sm" data-luse="${id}">Use for copy</button>
+          </div>
+        </div>`;
+      }
+      html += `</div>`;
+      body.innerHTML = html + '</section>';
+      selectConfig(configCategory);
+      showProvider('engines', selectedProvider.engines || s.aiDefaultProvider || 'comfyui');
+      showProvider('copy', selectedProvider.copy || setup.assist?.provider);
+      $$('[data-picker]').forEach(picker => picker.addEventListener('change', () => showProvider(picker.dataset.picker, picker.value)));
+      $$('[data-goto-engine]').forEach((b) => b.addEventListener('click', () => {
+        const card = $(`[data-engine="${b.dataset.gotoEngine}"]`) || $(`[data-llm="${b.dataset.gotoEngine}"]`);
+        if (card) { const category = card.closest('[data-config-section]').dataset.configSection; selectConfig(category); showProvider(category, b.dataset.gotoEngine); const details = card.closest('details'); if (details) details.open = true; }
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      $('#aiPref').value = s.aiProviderPreference || 'auto';
+      $('#aiDefault').value = s.aiDefaultProvider || '';
+      const profSel = $('[data-engine="comfyui"] [data-profile]'); if (profSel) profSel.value = s.comfyuiProfile || 'wan-quality';
+      if (s.mptVideoSource) { const sel = $('[data-engine="mpt"] [data-source]'); if (sel) sel.value = s.mptVideoSource; }
+      $('#aiRoutingSave').addEventListener('click', async () => {
+        try { await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ aiProviderPreference: $('#aiPref').value, aiDefaultProvider: $('#aiDefault').value }) }); toast('Routing saved'); } catch (e) { toast(e.message); }
+      });
+      $$('[data-test]').forEach((b) => b.addEventListener('click', async () => {
+        const card = b.closest('.v-engine'); const out = card.querySelector('[data-test-result]');
+        out.textContent = ' testing…'; b.disabled = true;
+        try { const r = await api('/api/ai/admin/test', { method: 'POST', body: JSON.stringify({ provider: b.dataset.test }) }).then((x) => x.json()); out.textContent = (r.ok ? 'Online — ' : 'Failed — ') + r.detail; out.style.color = r.ok ? '#1a7a4a' : '#c22b00'; } catch (e) { out.textContent = 'Failed — ' + e.message; } b.disabled = false;
+      }));
+      $$('[data-save]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.save; const card = b.closest('.v-engine');
+        const patch = {};
+        const url = card.querySelector('[data-url]'); if (url) patch[id === 'comfyui' ? 'comfyuiUrl' : 'mptUrl'] = url.value.trim();
+        const en = card.querySelector('[data-enable]'); if (en) patch[id === 'comfyui' ? 'comfyuiEnabled' : 'mptEnabled'] = en.checked;
+        const ak = card.querySelector('[data-apikey]'); if (ak && ak.value) patch.mptApiKey = ak.value;
+        const src = card.querySelector('[data-source]'); if (src) patch.mptVideoSource = src.value;
+        const wf = card.querySelector('[data-workflow]'); if (wf) patch.comfyuiWorkflow = wf.value;
+        const pr = card.querySelector('[data-profile]'); if (pr) patch.comfyuiProfile = pr.value;
+        try { await saveProviderSettings(patch); toast('Engine settings saved'); loadIntegrations(); } catch (e) { toast(e.message); }
+      }));
+      // cloud credentials / endpoint / model
+      $$('[data-savecloud]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.savecloud, card = b.closest('.v-engine');
+        const patch = { providerKeys: {}, providerUrls: {}, providerModels: {} };
+        // An empty key box means "keep the stored key" — sending '' would delete it server-side.
+        const k = card.querySelector('[data-key]'); if (k && k.value.trim()) patch.providerKeys[id] = k.value.trim();
+        const u = card.querySelector('[data-url]'); if (u && u.value.trim()) patch.providerUrls[id] = u.value.trim();
+        const m = card.querySelector('[data-model]'); if (m && m.value) patch.providerModels[id] = m.value;
+        const sz = card.querySelector('[data-agnes-size]'); if (sz) patch.agnesSize = sz.value;
+        try { await saveProviderSettings(patch); toast('Integration saved', 'ok'); loadIntegrations(); } catch (e) { toast(e.message, 'bad'); }
+      }));
+      $$('[data-refresh]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.refresh, card = b.closest('.v-engine'), sel = card.querySelector('[data-model]');
+        b.disabled = true;
+        try {
+          const r = await api('/api/ai/admin/models?provider=' + id).then((x) => x.json());
+          if (r.ok && r.models?.length && sel) {
+            const cur = sel.value;
+            sel.innerHTML = r.models.map((m) => `<option>${esc(m)}</option>`).join('');
+            if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+            toast(r.models.length + ' models discovered', 'ok');
+          } else toast(r.detail || 'No models found', 'bad');
+        } catch (e) { toast(e.message, 'bad'); }
+        b.disabled = false;
+      }));
+      // language models
+      $$('[data-lrefresh]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.lrefresh, card = b.closest('.v-engine'), sel = card.querySelector('[data-lmodel]');
+        b.disabled = true;
+        try {
+          const r = await api('/api/ai/admin/models?provider=' + id).then((x) => x.json());
+          if (r.ok && r.models.length) { sel.list.innerHTML = r.models.map(m => `<option value="${esc(m)}"></option>`).join(''); if (!sel.value) sel.value = r.models[0]; toast(r.models.length + ' models via ' + r.source, 'ok'); }
+          else toast(r.detail || 'No models found', 'bad');
+        } catch (e) { toast(e.message, 'bad'); }
+        b.disabled = false;
+      }));
+      $$('[data-ltest]').forEach((b) => b.addEventListener('click', async () => {
+        const card = b.closest('.v-engine'), out = card.querySelector('[data-test-result]');
+        out.textContent = ' testing…'; b.disabled = true;
+        try { const r = await api('/api/ai/admin/test', { method: 'POST', body: JSON.stringify({ provider: b.dataset.ltest }) }).then((x) => x.json()); out.textContent = (r.ok ? '✓ ' : '✕ ') + r.detail; out.style.color = r.ok ? '#1a7a4a' : '#c22b00'; } catch (e) { out.textContent = '✕ ' + e.message; }
+        b.disabled = false;
+      }));
+      async function saveAssistant(button, use) {
+        const card = button.closest('[data-llm]');
+        const id = card.dataset.llm;
+        const model = card.querySelector('[data-lmodel]').value.trim();
+        if (id === 'openrouterfree' && model && model !== 'openrouter/free' && !model.endsWith(':free')) return toast('Choose openrouter/free or a model ending in :free.');
+        const key = card.querySelector('[data-lkey]').value.trim();
+        const patch = { providerUrls: { [id]: card.querySelector('[data-lurl]').value.trim() }, providerModels: { [id]: model } };
+        if (key) patch.providerKeys = { [id]: key };
+        if (use || setup.assist?.provider === id) Object.assign(patch, { assistProvider: id, assistModel: model });
+        button.disabled = true;
+        try { await saveProviderSettings(patch); toast(use ? 'Default copy assistant saved' : 'Provider saved'); await loadIntegrations(); }
+        catch (e) { toast(e.message); }
+        finally { button.disabled = false; }
+      }
+      $$('[data-lsave]').forEach(b => b.addEventListener('click', () => saveAssistant(b, false)));
+      $$('[data-luse]').forEach(b => b.addEventListener('click', () => saveAssistant(b, true)));
+    } catch (e) { body.innerHTML = V.empty(e.message); }
+  }
+
+  /* outbox */
+  async function loadOutbox() {
+    const body = $('#outboxBody'); body.innerHTML = V.skeleton(5, 7);
+    try {
+      const d = await api('/api/admin/outbox').then((r) => r.json());
+      body.innerHTML = d.messages.length ? d.messages.map((m) => `<tr data-open="email" data-id="${esc(m.id)}">
+        <td class="fine">${V.timeAgo(m.at)}</td><td>${esc(m.to)}</td><td>${esc(m.subject)}</td>
+        <td class="fine">${esc(m.kind)}</td><td class="fine">${esc(m.provider)}</td><td>${V.pill(m.status)}</td>
+        <td><button class="btn btn-outline btn-sm" data-resend="${m.id}">Resend</button></td></tr>`).join('') : `<tr><td colspan="7">${V.empty('No emails yet')}</td></tr>`;
+      $$('[data-resend]').forEach((b) => b.addEventListener('click', async () => {
+        try { const r = await api('/api/admin/outbox/' + b.dataset.resend + '/resend', { method: 'POST' }).then((x) => x.json()); toast(r.ok ? (r.demo ? 'Re-captured in demo outbox' : 'Resent via provider') : ('Failed: ' + r.error)); loadOutbox(); } catch (e) { toast(e.message); }
+      }));
+    } catch (e) { body.innerHTML = `<tr><td colspan="7">${V.empty(e.message)}</td></tr>`; }
+  }
+
+  /* settings */
+  async function loadSettings() {
+    const body = $('#settingsBody'); body.innerHTML = V.skeleton(4, 2);
+    try {
+      const d = await api('/api/admin/settings').then((r) => r.json()); const s = d.settings;
+      const toggles = [['emailNotifications', 'Transactional email (master switch)'], ['quoteAutoEmail', 'Email clients when a quote is sent'], ['invoiceAutoEmail', 'Email clients on invoice issue / payment'], ['messageAutoEmail', 'Email clients on team replies'], ['welcomeAutoEmail', 'Welcome email for new accounts']];
+      body.innerHTML = `<div class="v-settings">${toggles.map(([k, label]) => `<label class="v-setting-row"><span>${label}</span><span class="v-switch"><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}><span></span></span></label>`).join('')}
+        <div class="field" style="margin-top:16px"><label for="setSupport">Support email</label><input id="setSupport" value="${esc(s.supportEmail || '')}"></div>
+        <button class="btn btn-orange btn-sm" id="settingsSave" style="margin-top:16px">Save settings</button></div>`;
+      $('#settingsSave').addEventListener('click', async () => {
+        const patch = { supportEmail: $('#setSupport').value.trim() };
+        $$('[data-set]').forEach((c) => patch[c.dataset.set] = c.checked);
+        try { await saveProviderSettings(patch); toast('Settings saved'); } catch (e) { toast(e.message); }
+      });
+    } catch (e) { body.innerHTML = V.empty(e.message); }
+  }
+
+  /* command palette */
+  const paletteCommands = [
+    ...['dashboard', 'requests', 'leads', 'quotes', 'projects', 'invoices', 'clients', 'inbox', 'bookings', 'studio', 'insights', 'library', 'briefs', 'reports', 'activity', 'integrations', 'outbox', 'settings'].map((v) => ({ label: 'Go to ' + v, hint: 'view', run: () => switchView(v) })),
+    { label: 'Mark all notifications read', hint: 'action', run: () => $('#notifReadAll').click() },
+    { label: 'Log out', hint: 'action', run: () => $('#logoutBtn').click() }
+  ];
+  let paletteIdx = 0, paletteFiltered = paletteCommands;
+  function openPalette() { $('#palette').style.display = ''; $('#paletteInput').value = ''; paletteFiltered = paletteCommands; paletteIdx = 0; renderPalette(); setTimeout(() => $('#paletteInput').focus(), 30); }
+  function renderPalette() {
+    $('#paletteList').innerHTML = paletteFiltered.map((c, i) => `<div class="v-palette-item ${i === paletteIdx ? 'active' : ''}" data-pi="${i}"><span>${esc(c.label)}</span><small class="fine">${esc(c.hint)}</small></div>`).join('') || V.empty('No matches');
+    $$('#paletteList [data-pi]').forEach((el) => el.addEventListener('click', () => { paletteFiltered[+el.dataset.pi].run(); $('#palette').style.display = 'none'; }));
+  }
+  function closePalette() { $('#palette').style.display = 'none'; }
+  $('#paletteBtn').addEventListener('click', () => { $('#palette').style.display !== 'none' ? closePalette() : openPalette(); });
+  $('#paletteInput').addEventListener('input', (e) => { const q = e.target.value.toLowerCase(); paletteFiltered = paletteCommands.filter((c) => c.label.toLowerCase().includes(q)); paletteIdx = 0; renderPalette(); });
+  $('#paletteInput').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { paletteIdx = Math.min(paletteFiltered.length - 1, paletteIdx + 1); renderPalette(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { paletteIdx = Math.max(0, paletteIdx - 1); renderPalette(); e.preventDefault(); }
+    else if (e.key === 'Enter') { paletteFiltered[paletteIdx]?.run(); closePalette(); }
+    else if (e.key === 'Escape') { closePalette(); }
+  });
+  // popover behaviour: clicking anywhere else closes it; it never blocks the page
+  document.addEventListener('click', (e) => { if ($('#palette').style.display !== 'none' && !e.target.closest('#palette') && !e.target.closest('#paletteBtn')) closePalette(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePalette(); });
+  V.shortcuts({ 'ctrl+k': openPalette, 'alt+n': () => $('#bellBtn').click() });
+  // keep native autofill dropdowns from stacking on top of the app's own controls
+  $$('#desk input').forEach((i) => i.setAttribute('autocomplete', 'off'));
+
+  /* boot */
+  if (token) api('/api/admin/stats').then((r) => { if (r.ok) showDesk(); else logout(); }).catch(() => logout());
+})();
+</script>
+</body>
+</html>

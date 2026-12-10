@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Runtime data — contains live session tokens and API keys
+data/
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

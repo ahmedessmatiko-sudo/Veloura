@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Client workspace — VELOURA</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f5e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fc3300'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='white' font-family='Arial Black'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/main.css?v=72">
+<style>
+.salon-layout { display: grid; grid-template-columns: 230px 1fr; gap: 22px; align-items: start; }
+.salon-nav { position: sticky; top: 90px; display: grid; gap: 6px; }
+.salon-nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: 14px; font-weight: 600; padding: 12px 16px; border-radius: 14px; border: 1.5px solid transparent; background: transparent; color: var(--ink); transition: all .2s; }
+.salon-nav button:hover { background: var(--white); }
+.salon-nav button.active { background: var(--surface-invert); color: var(--on-invert); }
+.salon-nav button .badge { margin-left: auto; background: var(--orange); color: #fff; font-size: 11px; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; padding: 0 6px; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpi { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.kpi b { font-family: var(--font-display); font-size: 34px; font-weight: 400; color: var(--accent-text); display: block; line-height: 1; }
+.kpi span { font-size: 12px; letter-spacing: .01em; color: var(--mute); }
+.quote-card { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 24px; background: var(--cream); }
+.quote-card.hot { border-color: var(--accent-text); background: #fff4f0; }
+.q-items { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.q-items td { padding: 8px 4px; border-bottom: 1px dashed var(--line); }
+.q-items td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.q-total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+.q-total b { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--accent-text); }
+.milestone-list { display: grid; gap: 10px; margin-top: 16px; }
+.milestone { display: flex; gap: 12px; align-items: center; font-size: 14px; padding: 12px 16px; background: var(--cream); border-radius: 14px; border: 1px solid var(--line); }
+.milestone .m-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; flex: none; }
+.milestone.done .m-dot { background: var(--orange); border-color: var(--accent-text); color: #fff; }
+.milestone.done { opacity: .75; }
+.chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; padding: 6px; margin-bottom: 14px; }
+.chat-msg { max-width: 78%; padding: 12px 16px; border-radius: 18px; font-size: 14px; }
+.chat-msg.client { align-self: flex-end; background: var(--surface-invert); color: var(--on-invert); border-bottom-right-radius: 6px; }
+.chat-msg.team { align-self: flex-start; background: var(--cream); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.chat-msg small { display: block; font-size: 10.5px; opacity: .6; margin-top: 5px; }
+.chat-form { display: flex; gap: 10px; }
+.chat-form input { flex: 1; font: inherit; font-size: 14px; padding: 13px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--cream); }
+.chat-form input:focus { outline: none; border-color: var(--accent-text); }
+.deliverable { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; font-size: 14px; margin-top: 8px; }
+.film-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 18px; }
+.film-card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.film-card video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #0e110b; display: block; }
+.film-card .film-meta { padding: 14px; }
+.film-card .film-meta b { display: block; font-size: 15px; margin-bottom: 4px; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 13px; }
+.bar-row span:first-child { min-width: 130px; }
+.bar-row .bar { flex: 1; height: 10px; background: var(--cream); border-radius: 6px; overflow: hidden; }
+.bar-row .bar i { display: block; height: 100%; background: var(--orange); border-radius: 6px; }
+.view { display: none; } .view.active { display: block; animation: panelIn .4s var(--ease-out); }
+@media (max-width: 900px) { .salon-layout { grid-template-columns: 1fr; } .salon-nav { position: static; display: flex; overflow-x: auto; padding-bottom: 6px; } .salon-nav button { white-space: nowrap; width: auto; } .kpi-row { grid-template-columns: 1fr 1fr; } }
+</style>
+<link rel="stylesheet" href="/css/workspace.css">
+</head>
+<body class="app-shell dashboard-workspace">
+
+<nav class="app-nav">
+  <div class="wrap app-nav-inner">
+    <a class="logo" href="/"><span class="logo-mark">V</span> VELOURA <span style="font-family:var(--font-body); font-size:10px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color: var(--accent-text); margin-left:8px">Client workspace</span></a>
+    <div style="display:flex; gap:10px; align-items:center">
+      <button class="theme-btn" data-theme-toggle aria-label="Switch theme"></button>
+      <span id="salonLive" class="v-live off" style="display:none"><i></i>Live</span>
+      <button class="v-bell" id="bellBtn" style="display:none" title="Notifications" aria-label="Notifications" aria-expanded="false"><span class="ic" data-icon="bell"></span><span class="v-bell-count" id="bellCount" style="display:none">0</span></button>
+      <span class="fine" id="whoami" style="font-weight:600"></span>
+      <a class="btn btn-outline btn-sm" href="/" aria-label="Back to site"><span class="ic" data-icon="arrowLeft"></span><span class="btn-txt">Site</span></a>
+      <button class="btn btn-ink btn-sm" id="logoutBtn" style="display:none" aria-label="Sign out"><span class="ic" data-icon="logout"></span><span class="btn-txt">Sign out</span></button>
+    </div>
+  </div>
+</nav>
+
+<main class="app-main">
+  <div class="wrap">
+
+    <!-- auth -->
+    <div class="panel login-card" id="authPanel" style="max-width:480px">
+      <span class="tag">Client workspace</span>
+      <h2 class="display" style="margin:18px 0 8px; font-size:38px">Your project workspace</h2>
+      <p class="fine" style="margin-bottom:20px">Sign in to see your quotes, projects, invoices and messages. New here? Create an account — or use the credentials from your quote email.</p>
+      <div class="pkg-tabs" style="justify-content:flex-start; margin-bottom:20px">
+        <button class="pkg-tab active" id="tabLogin">Sign in</button>
+        <button class="pkg-tab" id="tabRegister">Create account</button>
+      </div>
+      <form id="loginForm" style="display:grid; gap:14px">
+        <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-orange" type="submit">Sign in</button>
+        <span class="form-status" id="loginStatus" role="status"></span>
+      </form>
+      <form id="registerForm" style="display:none; gap:14px">
+        <div class="field"><label for="rgName">Full name</label><input id="rgName" required></div>
+        <div class="field"><label for="rgBrand">Brand</label><input id="rgBrand" required></div>
+        <div class="field"><label for="rgEmail">Email</label><input id="rgEmail" type="email" required></div>
+        <div class="field"><label for="rgPass">Password (8+ characters)</label><input id="rgPass" type="password" minlength="8" required></div>
+        <button class="btn btn-orange" type="submit">Create my account →</button>
+        <span class="form-status" id="registerStatus" role="status"></span>
+      </form>
+      <form id="forgotForm" style="display:none; gap:14px">
+        <p class="fine">Enter your account email and we’ll send a reset link (valid one hour).</p>
+        <div class="field"><label for="fgEmail">Email</label><input id="fgEmail" type="email" required></div>
+        <button class="btn btn-orange" type="submit">Send reset link →</button>
+        <span class="form-status" id="forgotStatus" role="status"></span>
+      </form>
+      <form id="resetForm" style="display:none; gap:14px">
+        <p class="fine">Choose a new password for your account.</p>
+        <div class="field"><label for="rsPass">New password (8+ characters)</label><input id="rsPass" type="password" minlength="8" required></div>
+        <button class="btn btn-orange" type="submit">Set new password →</button>
+        <span class="form-status" id="resetStatus" role="status"></span>
+      </form>
+      <div style="margin-top:14px; display:flex; gap:16px; flex-wrap:wrap">
+        <a href="#" id="forgotLink" class="fine" style="color: var(--accent-text); text-decoration:underline">Forgot password?</a>
+        <a href="#" id="backToLogin" class="fine" style="display:none; color: var(--accent-text); text-decoration:underline">← Back to sign in</a>
+      </div>
+      <div class="pkg-alt" style="margin-top:20px">
+        <b>Just tracking a brief?</b> Use the <a href="#" id="legacyLink" style="text-decoration:underline; color: var(--accent-text)">reference lookup</a> instead — no account needed.
+      </div>
+    </div>
+
+    <!-- legacy lookup (kept) -->
+    <div class="panel" id="lookupPanel" style="display:none; max-width:680px; margin-inline:auto">
+      <span class="tag">Brief lookup</span>
+      <h2 class="display" style="margin:16px 0 10px; font-size:32px">Where is my brief?</h2>
+      <form id="lookupForm" class="form-grid">
+        <div class="field"><label for="lId">Consultation reference</label><input id="lId" placeholder="lead_…" required></div>
+        <div class="field"><label for="lEmail">Work email</label><input id="lEmail" type="email" required></div>
+        <div class="form-foot">
+          <button class="btn btn-orange" type="submit">Look up</button>
+          <button class="btn btn-outline" type="button" id="backToAuth">← Back to sign in</button>
+          <span class="form-status" id="lookupStatus" role="status"></span>
+        </div>
+      </form>
+      <div id="lookupResult" style="display:none; margin-top:22px">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+          <h3 id="lrBrand">—</h3><span class="status-pill" id="lrStatus">—</span>
+        </div>
+        <div class="timeline-steps" id="lrTimeline"></div>
+        <div class="pkg-alt" style="margin-top:16px"><b>Next:</b> <span id="lrNext">—</span></div>
+        <div id="lrBooking"></div>
+        <div id="lrSlots" style="display:none; margin-top:18px">
+          <h3 style="font-size:18px">Reserve a strategy salon</h3>
+          <div class="slot-grid" id="lrSlotGrid"></div>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:14px">
+            <button class="btn btn-orange btn-sm" id="lrBook" disabled>Confirm reservation</button>
+            <span class="form-status" id="lrBookStatus"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- salon -->
+    <div id="salon" style="display:none">
+      <div class="salon-layout">
+        <label class="workspace-menu">Navigate to<select id="workspaceMenu"><optgroup label="My workspace"><option value="overview">Overview</option><option value="messages">Messages</option></optgroup><optgroup label="Production"><option value="projects">Projects</option><option value="briefs">Briefs</option><option value="ai">AI Films</option><option value="library">Film library</option></optgroup><optgroup label="Account"><option value="quotes">Quotes</option><option value="invoices">Invoices</option><option value="bookings">Bookings</option><option value="insights">Insights</option><option value="profile">Profile</option></optgroup></select></label>
+<aside class="salon-nav" id="salonNav">
+<div class="nav-group-label">My workspace</div>
+<button data-view="overview" class="active"><span class="ic" data-icon="grid"></span> Overview</button>
+<button data-view="messages"><span class="ic" data-icon="message"></span> Messages <span class="badge" id="bMsgs" style="display:none"></span></button>
+<div class="nav-group-label">Production</div>
+<button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
+<button data-view="briefs"><span class="ic" data-icon="brief"></span> Briefs <span class="badge" id="bBriefs" style="display:none"></span></button>
+<button data-view="ai"><span class="ic" data-icon="video"></span> AI Films</button>
+<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button>
+<div class="nav-group-label">Account</div>
+<button data-view="quotes"><span class="ic" data-icon="file"></span> Quotes <span class="badge" id="bQuotes" style="display:none"></span></button>
+<button data-view="invoices"><span class="ic" data-icon="receipt"></span> Invoices <span class="badge" id="bInvoices" style="display:none"></span></button>
+<button data-view="bookings"><span class="ic" data-icon="calendar"></span> Bookings</button>
+<button data-view="insights"><span class="ic" data-icon="chart"></span> Insights</button>
+<button data-view="profile"><span class="ic" data-icon="user"></span> Profile</button></aside>
+        <div>
+          <!-- overview -->
+          <section class="view active" id="view-overview">
+            <header class="workspace-heading"><h1>Your production room</h1></header>
+            
+            <div class="panel" id="ovQuotePanel" style="display:none">
+              <span class="tag">Awaiting your response</span>
+              <div id="ovQuote" style="margin-top:16px"></div>
+            </div>
+            <div class="panel" id="ovProjectPanel" style="display:none">
+              <span class="tag">Active production</span>
+              <div id="ovProject" style="margin-top:16px"></div>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Plan your next production</h3>
+              <div style="display:flex; gap:12px; flex-wrap:wrap">
+                <a class="btn btn-orange btn-sm" href="/contact/">Request a new quote →</a>
+                <button class="btn btn-outline btn-sm" data-goto="messages">Message the team</button>
+                <button class="btn btn-outline btn-sm" data-goto="bookings">Book a strategy salon</button>
+              </div>
+            </div>
+          <div class="kpi-row" id="ovKpis"></div>
+          </section>
+
+          <!-- quotes -->
+          <section class="view" id="view-quotes">
+            <div class="panel">
+              <span class="tag">Your quotes</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Proposals</h2>
+              <div id="quotesList" style="display:grid; gap:16px"></div>
+            </div>
+          </section>
+
+          <!-- projects -->
+          <section class="view" id="view-projects">
+            <div class="panel">
+              <span class="tag">Production</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Your projects</h2>
+              <div id="projectsList" style="display:grid; gap:18px"></div>
+            </div>
+          </section>
+
+          <!-- invoices -->
+          <section class="view" id="view-invoices">
+            <div class="panel">
+              <span class="tag">Billing</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Invoices</h2>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Invoice</th><th>Label</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+                <tbody id="invoicesBody"></tbody>
+              </table></div>
+              <p class="fine" style="margin-top:14px" id="payNote">Payments are processed securely. In demo mode “Pay” simulates payment without a real charge.</p>
+            </div>
+          </section>
+
+          <!-- messages -->
+          <section class="view" id="view-messages">
+            <div class="panel">
+              <span class="tag">Concierge</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Messages</h2>
+              <div class="chat-box" id="chatBox"></div>
+              <form class="chat-form" id="chatForm">
+                <input id="chatInput" placeholder="Message the team" maxlength="2000" required>
+                <button class="btn btn-orange" type="submit">Send</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- bookings -->
+          <section class="view" id="view-bookings">
+            <div class="panel">
+              <span class="tag">Strategy salons</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Your bookings</h2>
+              <div id="bookingsList"></div>
+              <div class="pkg-alt" style="margin-top:18px"><b>Need a new salon?</b> Bookings are attached to a consultation brief. <a href="/#contact" style="text-decoration:underline; color: var(--accent-text)">Submit a brief</a>, then reserve your slot from the lookup page.</div>
+            </div>
+          </section>
+
+          <!-- AI films -->
+          <section class="view" id="view-ai">
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+                <div><span class="tag">AI Creator Studio</span><h2 class="display" style="font-size:34px; margin-top:14px">Your <span class="orange">AI clips</span></h2></div>
+                <button class="btn btn-orange" id="clientGenBtn">+ Create a clip</button>
+              </div>
+              <p class="fine" style="margin-top:8px">Vertical-first clips for TikTok, Reels and Shorts. Every clip passes 6 quality gates before it lands here — tap a clip to play it.</p>
+              <div class="clip-filters" id="clipFilters" role="tablist" aria-label="Filter clips">
+                <button class="clip-filter active" data-cf="all" role="tab" aria-selected="true">All</button>
+                <button class="clip-filter" data-cf="live" role="tab" aria-selected="false">In progress</button>
+                <button class="clip-filter" data-cf="delivered" role="tab" aria-selected="false">Ready</button>
+                <button class="clip-filter" data-cf="issue" role="tab" aria-selected="false">Needs attention</button>
+              </div>
+              <div id="aiFilmsList" class="clip-grid"></div>
+            </div>
+            <!-- client generation form -->
+            <div class="panel" id="clientGenForm" style="display:none">
+              <span class="tag">New AI film</span>
+              <h3 style="margin:14px 0 16px; font-size:22px">Tell us about the product</h3>
+              <div class="form-grid">
+                <div class="field"><label for="cgProduct">Product *</label><input id="cgProduct" placeholder="e.g. Aurora Serum"></div>
+                <div class="field"><label for="cgEngine">Video engine</label><select id="cgEngine"></select></div><div class="field"><label>Style</label><select id="cgPreset"></select></div>
+                <div class="field"><label>Format</label><select id="cgAspect"></select></div>
+                <div class="field"><label for="cgDuration">Duration (sec)</label><input id="cgDuration" type="number" value="30" min="5" max="60"></div>
+                <div class="field full"><label>Must-show beats (one per line)</label><textarea id="cgBeats" style="min-height:70px" placeholder="texture close-up&#10;application routine&#10;result"></textarea></div>
+                <div class="field"><label for="cgHook">Hook (first line)</label><input id="cgHook" placeholder="auto if empty"></div>
+                <div class="field"><label for="cgCta">Call to action</label><input id="cgCta" placeholder="auto if empty"></div>
+                <div class="field full"><label>Link to project</label><select id="cgProject"><option value="">— none —</option></select></div>
+              </div>
+              <div style="display:flex; gap:12px; margin-top:16px; align-items:center; flex-wrap:wrap">
+                <button class="btn btn-orange" id="cgSubmit">Start generation →</button>
+                <button type="button" class="btn btn-outline" id="cgDefaults">Save film defaults on this device</button>
+                <label class="field writer-choice">Script assistant<select id="cgWriter"></select></label>
+        <button class="btn btn-outline" id="cgCopyAssist" type="button">Draft copy with AI</button>
+                <button class="btn btn-outline" id="cgCancel" type="button">Cancel</button>
+                <span class="form-status" id="cgStatus"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- insights -->
+          <section class="view" id="view-insights">
+            <div class="panel">
+              <span class="tag">Performance</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 6px">Film insights</h2>
+              <p class="fine">Modeled demo metrics, computed from your delivered films — no live platform data is connected.</p>
+              <div class="kpi-row" id="insKpis" style="margin-top:18px"></div>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Production pipeline</h3>
+              <div id="insPipeline"></div>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Top-performing films</h3>
+              <div id="insFilms" style="display:grid; gap:12px"></div>
+            </div>
+          </section>
+
+          <!-- film library -->
+          <section class="view" id="view-library">
+            <div class="panel">
+              <span class="tag">Content library</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 16px">Your film library</h2>
+              <div style="display:flex; gap:10px; flex-wrap:wrap">
+                <input id="libSearch" placeholder="Search films" maxlength="120" style="flex:1; min-width:220px">
+                <select id="libFilter"><option value="all">All styles</option></select>
+              </div>
+              <div class="film-grid" id="libGrid"></div>
+            </div>
+          </section>
+
+          <!-- briefs -->
+          <section class="view" id="view-briefs">
+            <div class="panel">
+              <span class="tag">Creative intake</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 16px">Send a brief</h2>
+              <form id="briefForm" class="form-grid">
+                <div class="field"><label for="bfProduct">Product *</label><input id="bfProduct" placeholder="e.g. Spring serum" maxlength="160" required></div>
+                <div class="field"><label for="bfBrand">Brand</label><input id="bfBrand" maxlength="120"></div>
+                <div class="field"><label>Directing style</label><select id="bfPreset"></select></div>
+                <div class="field"><label>Format</label><select id="bfAspect"><option value="tiktok">TikTok 9:16</option><option value="feed">Feed 4:5</option><option value="square">Square 1:1</option><option value="wide">Wide 16:9</option></select></div>
+                <div class="field"><label>Priority</label><select id="bfPriority"><option value="standard">Standard</option><option value="rush">Rush</option></select></div>
+                <div class="field full"><label>What should the film achieve?</label><textarea id="bfGoals" style="min-height:80px" placeholder="Audience, key beats, offer…" maxlength="1200"></textarea></div>
+                <div class="field full"><button class="btn btn-orange" type="submit">Submit brief →</button><span class="form-status" id="briefStatus"></span></div>
+              </form>
+            </div>
+            <div class="panel">
+              <h3 style="font-size:20px; margin-bottom:12px">Submitted briefs</h3>
+              <div id="briefList" style="display:grid; gap:10px"></div>
+            </div>
+          </section>
+
+          <!-- profile -->
+          <section class="view" id="view-profile">
+            <div class="panel">
+              <span class="tag">Account</span>
+              <h2 class="display" style="font-size:34px; margin:14px 0 20px">Profile</h2>
+              <form id="profileForm" style="display:grid; gap:14px">
+                <div class="field"><label for="pfName">Full name</label><input id="pfName"></div>
+                <div class="field"><label for="pfBrand">Brand</label><input id="pfBrand"></div>
+                <div class="field"><label for="pfPhone">Phone</label><input id="pfPhone"></div>
+                <div class="field"><label for="pfSite">Website</label><input id="pfSite"></div>
+                <button class="btn btn-orange" type="submit">Save profile</button>
+                <span class="form-status" id="profileStatus"></span>
+              </form>
+            </div>
+            <div class="panel">
+              <span class="tag">Security</span>
+              <h3 style="font-size:22px; margin:14px 0 16px">Change password</h3>
+              <form id="passwordForm" style="display:grid; gap:14px">
+                <div class="field"><label for="pwCurrent">Current password</label><input id="pwCurrent" type="password" autocomplete="current-password" required></div>
+                <div class="field"><label for="pwNext">New password (8+ characters)</label><input id="pwNext" type="password" minlength="8" autocomplete="new-password" required></div>
+                <button class="btn btn-ink" type="submit">Update password</button>
+                <span class="form-status" id="passwordStatus"></span>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- notifications panel -->
+<div class="v-notif-panel" id="notifPanel" style="display:none">
+  <div class="v-notif-head"><b>Notifications</b><button class="btn btn-outline btn-sm" id="notifReadAll">Mark all read</button></div>
+  <div class="v-notif-list" id="notifList"></div>
+</div>
+
+<script src="/js/core.js?v=72"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + new Intl.NumberFormat('en-US').format(Math.round(n));
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const fmtSlot = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let token = sessionStorage.getItem('veloura:clientToken') || null;
+  let me = null;
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
+    if (res.status === 401 && token && path.startsWith('/api/client/')) { signOut(); throw new Error('Session expired — sign in again.'); }
+    return res;
+  }
+
+  /* ----- auth tabs ----- */
+  $('#tabLogin').addEventListener('click', () => { $('#tabLogin').classList.add('active'); $('#tabRegister').classList.remove('active'); $('#loginForm').style.display = 'grid'; $('#registerForm').style.display = 'none'; });
+  $('#tabRegister').addEventListener('click', () => { $('#tabRegister').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#registerForm').style.display = 'grid'; $('#loginForm').style.display = 'none'; });
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#loginStatus'); st.textContent = 'Signing in…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/client/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#liEmail').value.trim(), password: $('#liPass').value }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      token = out.token; sessionStorage.setItem('veloura:clientToken', token);
+      enterSalon(out.client);
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  $('#registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#registerStatus'); st.textContent = 'Creating…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/client/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fullName: $('#rgName').value.trim(), brand: $('#rgBrand').value.trim(), email: $('#rgEmail').value.trim(), password: $('#rgPass').value }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      token = out.token; sessionStorage.setItem('veloura:clientToken', token);
+      toast('Account created', 'ok');
+      enterSalon(out.client);
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  function signOut() {
+    token = null; me = null;
+    sessionStorage.removeItem('veloura:clientToken');
+    $('#salon').style.display = 'none'; $('#lookupPanel').style.display = 'none';
+    $('#authPanel').style.display = ''; $('#logoutBtn').style.display = 'none'; $('#whoami').textContent = '';
+    $('#bellBtn').style.display = 'none'; $('#salonLive').style.display = 'none'; $('#notifPanel').style.display = 'none';
+    if (liveConn) { liveConn.close(); liveConn = null; }
+  }
+  $('#logoutBtn').addEventListener('click', async () => { try { await api('/api/client/logout', { method: 'POST' }); } catch {} signOut(); });
+
+  /* ----- salon ----- */
+  function enterSalon(client) {
+    me = client;
+    $('#authPanel').style.display = 'none'; $('#lookupPanel').style.display = 'none';
+    $('#salon').style.display = ''; $('#logoutBtn').style.display = '';
+    $('#bellBtn').style.display = ''; $('#salonLive').style.display = '';
+    $('#whoami').textContent = client.brand || client.email;
+    loadOverview(); loadProfile();
+    switchView('overview');
+    loadNotifs(); startLive();
+  }
+  $('#workspaceMenu').addEventListener('change', (event) => switchView(event.target.value));
+  function switchView(name) {
+    $('#workspaceMenu').value = name;
+    $$('#salonNav button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    if (name === 'quotes') loadQuotes();
+    if (name === 'projects') loadProjects();
+    if (name === 'invoices') loadInvoices();
+    if (name === 'messages') loadMessages();
+    if (name === 'bookings') loadBookings();
+    if (name === 'ai') loadAiFilms();
+    if (name === 'insights') loadInsights();
+    if (name === 'library') loadLibrary();
+    if (name === 'briefs') loadBriefs();
+  }
+  $$('#salonNav button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+  $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
+
+  function setBadge(id, n) { const el = $(id); el.style.display = n ? '' : 'none'; el.textContent = n; }
+
+  async function loadOverview() {
+    try {
+      const res = await api('/api/client/overview');
+      const d = await res.json();
+      const c = d.counts;
+      $('#ovKpis').innerHTML = `
+        <div class="kpi"><b>${c.quotesAwaiting}</b><span>Quotes awaiting you</span></div>
+        <div class="kpi"><b>${c.projectsActive}</b><span>Active productions</span></div>
+        <div class="kpi"><b>${c.invoicesDue}</b><span>Invoices due</span></div>
+        <div class="kpi"><b>${c.unreadMessages}</b><span>Unread messages</span></div>`;
+      setBadge('#bQuotes', c.quotesAwaiting); setBadge('#bInvoices', c.invoicesDue); setBadge('#bMsgs', c.unreadMessages);
+      if (d.latestQuote && d.latestQuote.status === 'sent') {
+        $('#ovQuotePanel').style.display = '';
+        $('#ovQuote').innerHTML = quoteCard(d.latestQuote, true);
+        bindQuoteActions($('#ovQuote'));
+      } else $('#ovQuotePanel').style.display = 'none';
+      if (d.activeProject) {
+        $('#ovProjectPanel').style.display = '';
+        $('#ovProject').innerHTML = projectCard(d.activeProject);
+      } else $('#ovProjectPanel').style.display = 'none';
+      // a lone panel spans the full width; two panels sit side by side
+      const both = Boolean(d.latestQuote && d.latestQuote.status === 'sent') && Boolean(d.activeProject);
+      $('#ovQuotePanel').classList.toggle('solo', !both);
+      $('#ovProjectPanel').classList.toggle('solo', !both);
+    } catch (e) { toast(e.message); }
+  }
+
+  function quoteCard(q, compact = false) {
+    const statusCls = { sent: 'status-contacted', accepted: 'status-won', declined: 'status-lost', expired: 'status-lost', draft: 'status-new' }[q.status] || 'status-new';
+    return `
+      <div class="quote-card ${q.status === 'sent' ? 'hot' : ''}" data-qid="${esc(q.id)}">
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center">
+          <div><b style="font-size:17px">${esc(q.packageName)}</b> · ${q.videos} films<br><small class="fine">${esc(q.id)} · issued ${fmtDate(q.createdAt)} · valid ${q.validDays} days</small></div>
+          <span class="status-pill ${statusCls}">${esc(q.status)}</span>
+        </div>
+        ${compact ? '' : `<table class="q-items">${q.items.map((i) => `<tr><td>${esc(i.label)}</td><td>${money(i.amount)}</td></tr>`).join('')}</table>`}
+        <div class="q-total"><span>Total</span><b>${money(q.total)}</b></div>
+        ${q.status === 'sent' ? `<div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap">
+          <button class="btn btn-orange btn-sm" data-accept="${esc(q.id)}">Accept & kick off production →</button>
+          <button class="btn btn-outline btn-sm" data-decline="${esc(q.id)}">Decline</button>
+        </div>
+        <div class="v-sig-row" data-sig-row="${esc(q.id)}" style="display:none">
+          <input class="v-sig" data-sig-input placeholder="Type your full name to sign" autocomplete="off">
+          <button class="btn btn-orange btn-sm" data-sign="${esc(q.id)}">Sign & accept →</button>
+        </div>` : ''}
+        ${q.status === 'accepted' ? '<p class="fine" style="margin-top:12px">Accepted. Production started — see Projects.</p>' : ''}
+      </div>`;
+  }
+  function bindQuoteActions(root) {
+    // e-signature happens inline inside the quote card — no modal
+    root.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => {
+      const row = root.querySelector(`[data-sig-row="${b.dataset.accept}"]`);
+      if (row) { row.style.display = ''; row.querySelector('input').focus(); }
+    }));
+    root.querySelectorAll('[data-sign]').forEach((b) => b.addEventListener('click', async () => {
+      const input = b.parentElement.querySelector('input');
+      const signature = input.value.trim();
+      if (signature.length < 2) { toast('Please type your full name to sign'); input.focus(); return; }
+      b.disabled = true;
+      try {
+        const res = await api('/api/client/quotes/' + b.dataset.sign + '/accept', { method: 'POST', body: JSON.stringify({ signature }) });
+        const out = await res.json();
+        if (!res.ok) { toast(out.error); b.disabled = false; return; }
+        toast('Signed and accepted. Production started.', 'ok');
+        loadOverview(); loadQuotes();
+      } catch (e) { toast(e.message); b.disabled = false; }
+    }));
+    root.querySelectorAll('[data-decline]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('Decline this quote?')) return;
+      try {
+        const res = await api('/api/client/quotes/' + b.dataset.decline + '/decline', { method: 'POST' });
+        if (!res.ok) { toast((await res.json()).error); return; }
+        toast('Quote declined.');
+        loadOverview(); loadQuotes();
+      } catch (e) { toast(e.message); }
+    }));
+  }
+  async function loadQuotes() {
+    try {
+      const res = await api('/api/client/quotes');
+      const d = await res.json();
+      $('#quotesList').innerHTML = d.quotes.length ? d.quotes.map((q) => quoteCard(q)).join('') : '<p class="fine">No quotes yet. <a href="/contact/" style="color: var(--accent-text); text-decoration:underline">Request one →</a></p>';
+      bindQuoteActions($('#quotesList'));
+    } catch (e) { toast(e.message); }
+  }
+
+  const STATUS_LABEL = { kickoff: 'Kickoff', casting: 'Casting', production: 'Filming', review: 'Review', delivered: 'Delivered', closed: 'Closed' };
+  function projectCard(p) {
+    const done = p.milestones.filter((m) => m.done).length;
+    const pct = Math.round(done / p.milestones.length * 100);
+    return `
+      <div>
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center">
+          <div><b style="font-size:17px">${esc(p.packageName)}</b> · ${p.videos} films<br><small class="fine">${esc(p.id)} · started ${fmtDate(p.createdAt)}</small></div>
+          <span class="status-pill status-qualified">${STATUS_LABEL[p.status] || p.status}</span>
+        </div>
+        <div class="score-bar" style="width:100%; height:8px; margin-top:14px"><i style="width:${pct}%"></i></div>
+        <p class="fine" style="margin-top:6px">${done}/${p.milestones.length} milestones · ${pct}%</p>
+        <div class="milestone-list">
+          ${p.milestones.map((m) => `<div class="milestone ${m.done ? 'done' : ''}"><span class="m-dot">${m.done ? V.icon('check', 12) : ''}</span><span>${esc(m.label)}</span>${m.at ? `<small class="fine" style="margin-left:auto">${fmtDate(m.at)}</small>` : ''}</div>`).join('')}
+        </div>
+        ${p.deliverables.length ? `<h4 style="margin-top:18px; font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--mute)">Deliverables</h4>${p.deliverables.map((d) => `<div class="deliverable"><span class="ic">${V.icon('film', 16)}</span><span>${esc(d.label)}</span>${d.link ? `<a class="btn btn-outline btn-sm" href="${esc(d.link)}" target="_blank" rel="noopener">Open</a>` : '<span class="fine">attached</span>'}</div>`).join('')}` : ''}
+      </div>`;
+  }
+  async function loadProjects() {
+    try {
+      const res = await api('/api/client/projects');
+      const d = await res.json();
+      $('#projectsList').innerHTML = d.projects.length ? d.projects.map((p) => `<div class="quote-card">${projectCard(p)}</div>`).join('') : '<p class="fine">No projects yet — accept a quote to kick off production.</p>';
+    } catch (e) { toast(e.message); }
+  }
+
+  async function loadInvoices() {
+    try {
+      const res = await api('/api/client/invoices');
+      const d = await res.json();
+      $('#invoicesBody').innerHTML = d.invoices.map((i) => `
+        <tr>
+          <td><small>${esc(i.id)}</small></td>
+          <td>${esc(i.label)}</td>
+          <td><b>${money(i.amount)}</b></td>
+          <td>${fmtDate(i.dueAt)}</td>
+          <td>${V.pill(i.status)}</td>
+          <td style="white-space:nowrap">
+            ${['due', 'overdue'].includes(i.status) ? `<button class="btn btn-orange btn-sm" data-pay="${esc(i.id)}">Pay ${money(i.amount)}</button>` : (i.paidAt ? `<small class="fine">Paid ${fmtDate(i.paidAt)}</small>` : '')}
+            <button class="btn btn-outline btn-sm" data-print="${esc(i.id)}" aria-label="Print invoice"><span class="ic" data-icon="printer"></span></button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="6">${V.empty('No invoices yet')}</td></tr>`;
+      $$('#invoicesBody [data-pay]').forEach((b) => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          const res = await api('/api/client/invoices/' + b.dataset.pay + '/pay', { method: 'POST' });
+          const out = await res.json();
+          if (!res.ok) { toast(out.error); b.disabled = false; return; }
+          if (out.checkoutUrl) { toast('Opening secure checkout…'); window.location.href = out.checkoutUrl; return; }
+          toast(out.demo ? 'Invoice marked paid (demo)' : 'Payment received', 'ok'); loadInvoices(); loadOverview();
+        } catch (e) { toast(e.message); b.disabled = false; }
+      }));
+      $$('#invoicesBody [data-print]').forEach((b) => b.addEventListener('click', () => {
+        window.open('/api/invoices/' + b.dataset.print + '/print?token=' + encodeURIComponent(token), '_blank');
+      }));
+    } catch (e) { toast(e.message); }
+  }
+
+  async function loadMessages() {
+    try {
+      const res = await api('/api/client/messages');
+      const d = await res.json();
+      const box = $('#chatBox');
+      box.innerHTML = d.messages.map((m) => `
+        <div class="chat-msg ${m.from === 'client' ? 'client' : 'team'}">${esc(m.text)}<small>${m.from === 'client' ? 'You' : 'Veloura team'} · ${new Date(m.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></div>`).join('') || '<p class="fine" style="text-align:center">No messages yet. Start the conversation.</p>';
+      box.scrollTop = box.scrollHeight;
+      setBadge('#bMsgs', 0);
+    } catch (e) { toast(e.message); }
+  }
+  $('#chatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('#chatInput').value.trim();
+    if (!text) return;
+    try {
+      const res = await api('/api/client/messages', { method: 'POST', body: JSON.stringify({ text }) });
+      if (!res.ok) { toast((await res.json()).error); return; }
+      $('#chatInput').value = '';
+      loadMessages();
+    } catch (err) { toast(err.message); }
+  });
+
+  async function loadBookings() {
+    try {
+      const res = await api('/api/client/bookings');
+      const d = await res.json();
+      $('#bookingsList').innerHTML = d.bookings.length ? d.bookings.map((b) => `
+        <div class="booking-banner"><span class="bk-ico"><span class="ic" data-icon="calendar"></span></span>
+          <div style="flex:1"><b>${fmtSlot(b.slot)}</b><p class="fine">${b.durationMin} minutes · ${esc(b.id)}</p></div>
+          <span class="status-pill status-${b.status === 'cancelled' ? 'lost' : 'won'}">${esc(b.status)}</span>
+        </div>`).join('') : '<p class="fine">No salons booked yet.</p>';
+    } catch (e) { toast(e.message); }
+  }
+
+  /* ----- AI films ----- */
+  let aiMetaC = null, aiPollC = null;
+  const STAGE_L = { queued: 'Queued', concept: 'Concept', casting: 'Casting', storyboard: 'Storyboard', render: 'Rendering', grade: 'Grading', qc: 'Quality gates', master: 'Mastering', delivered: 'Delivered' };
+  async function loadAiFilms() {
+    try {
+      if (!aiMetaC) {
+        aiMetaC = await api('/api/ai/meta').then((r) => r.json());
+            const previousWriter = $('#cgWriter').value;
+    $('#cgWriter').innerHTML = '<option value="">Studio default</option>' + aiMetaC.writers.map(w => `<option value="${esc(w.id)}">${esc(w.label)}</option>`).join('');
+    if (aiMetaC.writers.some(w => w.id === previousWriter)) $('#cgWriter').value = previousWriter;
+$('#cgEngine').innerHTML = '<option value="">Studio default</option>' + Object.values(aiMetaC.providers).filter(p => p.kind === 'local').map(p => `<option value="${esc(p.id)}" ${p.live ? '' : 'disabled'}>${esc(p.label)}${p.live ? '' : ' — enable in Integrations'}</option>`).join('');
+        $('#cgPreset').innerHTML = aiMetaC.presets.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+        $('#cgAspect').innerHTML = Object.entries(aiMetaC.aspects).map(([id, a]) => `<option value="${id}">${esc(a.label)} (${a.ratio})</option>`).join('');
+      }
+      const d = await api('/api/ai/client/jobs').then((r) => r.json());
+      const STEPS = ['concept', 'casting', 'storyboard', 'render', 'grade', 'qc', 'master'];
+      const ST_L = { delivered: 'Ready', running: 'Creating', queued: 'Queued', retrying: 'Refining', qc_failed: 'In review', failed: 'Failed', cancelled: 'Cancelled' };
+      const group = (s) => (s === 'delivered' ? 'delivered' : ['queued', 'running', 'retrying'].includes(s) ? 'live' : 'issue');
+      const cf = $('#clipFilters .clip-filter.active')?.dataset.cf || 'all';
+      const jobs = d.jobs.filter((j) => cf === 'all' || group(j.status) === cf);
+      $('#aiFilmsList').innerHTML = jobs.map((j) => {
+        const pct = Math.round((j.progress || 0) * 100);
+        const filmUrl = (j.videoUrl || j.deliverables?.find((d) => /\.(mp4|webm|mov)(\?|$)/.test(d.url || ''))?.url);
+        const g = group(j.status);
+        const stepIdx = j.status === 'delivered' ? STEPS.length : Math.max(0, STEPS.indexOf(j.stage));
+        const ratio = (aiMetaC?.aspects?.[j.brief.aspect]?.ratio || '9:16').replace(':', ' / ');
+        const media = filmUrl
+          ? `<video src="${esc(filmUrl)}" playsinline loop muted preload="metadata" data-clip-video aria-label="${esc(j.brief.product)} clip"></video><span class="clip-play" aria-hidden="true">▶</span>`
+          : `<div class="clip-placeholder"><div class="clip-ring" style="--p:${pct}"><b>${pct}%</b></div><span>${esc(STAGE_L[j.stage] || j.stage)}</span></div>`;
+        return `<article class="clip-card clip-${g}">
+          <div class="clip-media" style="aspect-ratio:${ratio}">${media}
+            <span class="clip-status">${g === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : ''}${esc(ST_L[j.status] || j.status)}</span>
+            ${j.qc ? `<span class="clip-qc ${j.qc.passed ? 'ok' : 'bad'}">QC ${j.qc.overall}</span>` : ''}
+          </div>
+          <div class="clip-body">
+            <b class="clip-title">${esc(j.brief.product)}</b>
+            <small class="fine">${esc(j.prompt?.presetLabel || j.brief.preset)} · ${esc(j.engine?.ratio || aiMetaC?.aspects?.[j.brief.aspect]?.ratio || j.brief.aspect)} · ${j.engine?.durationSec || j.brief.durationSec}s · ${fmtDate(j.createdAt)}</small>
+            ${g === 'live' ? `<ol class="clip-steps" aria-label="Progress">${STEPS.map((s, i) => `<li class="${i < stepIdx ? 'done' : i === stepIdx ? 'now' : ''}" title="${esc(STAGE_L[s])}"></li>`).join('')}</ol>` : ''}
+            ${j.warnings?.length ? `<p class="clip-note">${j.warnings.map(esc).join(' · ')}</p>` : ''}
+            ${j.error ? `<p class="clip-note bad">${esc(j.error)}</p>` : ''}
+            <div class="clip-actions">
+              ${filmUrl ? `<a class="btn btn-ink btn-sm" href="${esc(filmUrl)}" download>Download</a>` : ''}
+              ${j.deliverables?.length > 1 ? `<details class="clip-more"><summary class="btn btn-outline btn-sm">All cuts (${j.deliverables.length})</summary><div>${j.deliverables.map((dl) => `<a href="${esc(dl.url)}" target="_blank" rel="noopener">${esc(dl.label)}</a>`).join('')}</div></details>` : ''}
+              ${g === 'live' ? `<button class="btn btn-outline btn-sm" data-cgen-cancel="${esc(j.id)}">Cancel</button>` : ''}
+            </div>
+          </div>
+        </article>`;
+      }).join('') || `<div class="clip-empty"><b>${cf === 'all' ? 'No clips yet' : 'Nothing here'}</b><p class="fine">${cf === 'all' ? 'Create your first AI clip — it takes about a minute to brief.' : 'Try another filter.'}</p>${cf === 'all' ? '<button class="btn btn-orange btn-sm" data-empty-create>+ Create a clip</button>' : ''}</div>`;
+      $('#aiFilmsList [data-empty-create]')?.addEventListener('click', () => $('#clientGenBtn').click());
+      $$('#aiFilmsList .clip-media').forEach((m) => {
+        const v = m.querySelector('video'); if (!v) return;
+        m.addEventListener('click', () => { if (v.paused) { $$('#aiFilmsList video').forEach((o) => o !== v && o.pause()); v.muted = false; v.play().catch(() => {}); m.classList.add('playing'); } else { v.pause(); m.classList.remove('playing'); } });
+      });
+      if (!$('#clipFilters').dataset.bound) {
+        $('#clipFilters').dataset.bound = '1';
+        $$('#clipFilters .clip-filter').forEach((b) => b.addEventListener('click', () => {
+          $$('#clipFilters .clip-filter').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', String(x === b)); });
+          loadAiFilms();
+        }));
+      }
+      $$('#aiFilmsList [data-cgen-cancel]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Cancel this generation?')) return;
+        const res = await api('/api/ai/client/jobs/' + b.dataset.cgenCancel + '/cancel', { method: 'POST' });
+        if (!res.ok) return toast((await res.json()).error);
+        toast('Cancelled'); loadAiFilms();
+      }));
+      clearTimeout(aiPollC);
+      if (d.jobs.some((j) => ['queued', 'running', 'retrying'].includes(j.status))) {
+        aiPollC = setTimeout(() => { if ($('#view-ai').classList.contains('active')) loadAiFilms(); }, 1800);
+      }
+    } catch (e) { toast(e.message); }
+  }
+  const filmDefaultsKey = () => 'veloura:film-defaults:' + me.email;
+  $('#cgDefaults').addEventListener('click', () => {
+    const duration = $('#cgDuration');
+    if (!duration.value || !duration.reportValidity() || !$('#cgPreset').value || !$('#cgAspect').value) return;
+    localStorage.setItem(filmDefaultsKey(), JSON.stringify({ preset: $('#cgPreset').value, aspect: $('#cgAspect').value, duration: duration.value }));
+    $('#cgStatus').textContent = 'Film defaults saved on this device.';
+  });
+  $('#clientGenBtn').addEventListener('click', async () => {
+    try {
+      const pd = await api('/api/client/projects').then((r) => r.json());
+      $('#cgProject').innerHTML = '<option value="">— none —</option>' + pd.projects.map((p) => `<option value="${esc(p.id)}">${esc(p.packageName)} (${p.status})</option>`).join('');
+    } catch {}
+    try {
+      const defaults = JSON.parse(localStorage.getItem(filmDefaultsKey()) || '{}');
+      for (const [id, value] of [['cgPreset', defaults.preset], ['cgAspect', defaults.aspect]]) {
+        const field = document.getElementById(id);
+        if ([...field.options].some(option => option.value === value)) field.value = value;
+      }
+      $('#cgDuration').value = defaults.duration || 30;
+    } catch { $('#cgDuration').value = 30; }
+    $('#cgStatus').textContent = '';
+    $('#clientGenForm').style.display = '';
+    $('#clientGenForm').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#cgCancel').addEventListener('click', () => { $('#clientGenForm').style.display = 'none'; });
+  $('#cgCopyAssist').addEventListener('click', async () => {
+    const b = $('#cgCopyAssist'); b.disabled = true; b.textContent = 'Drafting…';
+    try {
+      const r = await api('/api/ai/client/copy-assist', { method: 'POST', body: JSON.stringify({ writer: $('#cgWriter').value, product: $('#cgProduct').value, preset: $('#cgPreset').value }) });
+      const d = await r.json();
+      if (!r.ok) { toast(d.error, 'bad'); return; }
+      if (d.hook) $('#cgHook').value = d.hook;
+      if (d.cta) $('#cgCta').value = d.cta;
+      if (d.keyPoints?.length) $('#cgBeats').value = d.keyPoints.join('\n');
+      toast('Copy drafted with ' + d.provider, 'ok');
+    } catch (e) { toast(e.message, 'bad'); }
+    b.disabled = false; b.textContent = 'Draft copy with AI';
+  });
+  $('#cgSubmit').addEventListener('click', async () => {
+    const st = $('#cgStatus'); st.textContent = 'Queueing…'; st.className = 'form-status';
+    const body = {
+      product: $('#cgProduct').value.trim(), preset: $('#cgPreset').value, aspect: $('#cgAspect').value,
+      durationSec: Number($('#cgDuration').value), renderEngine: $('#cgEngine').value, projectId: $('#cgProject').value,
+      hook: $('#cgHook').value.trim(), cta: $('#cgCta').value.trim(),
+      keyPoints: $('#cgBeats').value.split('\n').map((s) => s.trim()).filter(Boolean)
+    };
+    try {
+      const res = await api('/api/ai/client/jobs', { method: 'POST', body: JSON.stringify(body) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.fields ? Object.values(out.fields).join(' ') : out.error; st.classList.add('bad'); return; }
+      $('#clientGenForm').style.display = 'none';
+      $('#cgProduct').value = ''; $('#cgBeats').value = '';
+      toast('AI film queued', 'ok'); loadAiFilms();
+    } catch (e) { st.textContent = e.message; st.classList.add('bad'); }
+  });
+
+  /* ----- insights, library, briefs ----- */
+  const CLIENT_PRESETS = [
+    ['ugc-selfie', 'UGC Selfie Story'], ['cinematic-product', 'Cinematic Product Film'],
+    ['haul-unboxing', 'Haul / Unboxing'], ['demo-tutorial', 'Demo / How-To'], ['gift-guide', 'Gift Guide']
+  ];
+  const presetLabel = (id) => (CLIENT_PRESETS.find((p) => p[0] === id) || [id, id])[1];
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
+
+  async function loadInsights() {
+    try {
+      const d = await api('/api/client/insights').then((r) => r.json());
+      const t = d.totals || {};
+      $('#insKpis').innerHTML = `
+        <div class="kpi"><b>${d.films.length}</b><span>Films delivered</span></div>
+        <div class="kpi"><b>${compact(t.views)}</b><span>Modeled views</span></div>
+        <div class="kpi"><b>${t.engagement || 0}%</b><span>Avg engagement</span></div>
+        <div class="kpi"><b>${money(t.revenue)}</b><span>Est. sales impact</span></div>
+        <div class="kpi"><b>${t.avgQc || 0}/100</b><span>Avg QC score</span></div>
+        <div class="kpi"><b>${money(t.spent)}</b><span>Invested to date</span></div>`;
+      const max = Math.max(1, ...d.pipeline.map((p) => p.count));
+      $('#insPipeline').innerHTML = d.pipeline.map((p) => `<div class="bar-row"><span>${esc(p.status)}</span><span class="bar"><i style="width:${Math.round(p.count / max * 100)}%"></i></span><b>${p.count}</b></div>`).join('');
+      $('#insFilms').innerHTML = d.films.length ? d.films.slice(0, 5).map((f) => `
+        <div class="deliverable"><div><b>${esc(f.product)}</b><br><small class="fine">${new Intl.NumberFormat('en-US').format(f.metrics.views)} views · ${f.metrics.engagement}% engagement · ${f.metrics.orders} orders${f.qc ? ' · QC ' + f.qc : ''}</small></div>
+        ${f.video ? `<a class="btn btn-outline btn-sm" href="${esc(f.video)}" target="_blank" rel="noopener">Watch</a>` : ''}</div>`).join('') : '<p class="fine">No delivered films yet.</p>';
+    } catch (e) { toast(e.message); }
+  }
+
+  let libraryJobs = [];
+  async function loadLibrary() {
+    if ($('#libFilter').options.length === 1) $('#libFilter').insertAdjacentHTML('beforeend', CLIENT_PRESETS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join(''));
+    try {
+      const d = await api('/api/ai/client/jobs').then((r) => r.json());
+      libraryJobs = d.jobs || [];
+      renderLibrary();
+    } catch (e) { toast(e.message); }
+  }
+  function renderLibrary() {
+    const q = ($('#libSearch').value || '').toLowerCase().trim();
+    const f = $('#libFilter').value;
+    const rows = libraryJobs.filter((j) => (f === 'all' || j.brief?.preset === f) && (!q || [j.brief?.product, j.brief?.brand, presetLabel(j.brief?.preset)].join(' ').toLowerCase().includes(q)));
+    $('#libGrid').innerHTML = rows.length ? rows.map((j) => {
+      const v = (j.videoUrl || j.deliverables?.find((d) => /\.(mp4|webm|mov)(\?|$)/.test(d.url || ''))?.url);
+      return `<article class="film-card">${v ? `<video src="${esc(v)}" controls playsinline preload="metadata"></video>` : '<div style="aspect-ratio:9/16;display:grid;place-items:center;color:#8d8175;font-size:13px">Rendering…</div>'}
+        <div class="film-meta"><b>${esc(j.brief?.product || 'Film')}</b><br><small class="fine">${esc(presetLabel(j.brief?.preset))} · ${esc(j.status)}${j.qc?.overall ? ' · QC ' + j.qc.overall : ''}</small>
+        ${v ? `<div style="margin-top:10px"><a class="btn btn-outline btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Open film</a></div>` : ''}</div></article>`;
+    }).join('') : '<p class="fine">No films match your filters.</p>';
+  }
+  $('#libSearch').addEventListener('input', renderLibrary);
+  $('#libFilter').addEventListener('change', renderLibrary);
+
+  async function loadBriefs() {
+    if (!$('#bfPreset').options.length) $('#bfPreset').innerHTML = CLIENT_PRESETS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join('');
+    try {
+      const d = await api('/api/client/briefs').then((r) => r.json());
+      setBadge('#bBriefs', d.briefs.filter((b) => b.status === 'new').length);
+      $('#briefList').innerHTML = d.briefs.length ? d.briefs.map((b) => `
+        <div class="deliverable"><div><b>${esc(b.product)}</b><br><small class="fine">${esc(presetLabel(b.preset))} · ${esc(b.priority)} · ${fmtDate(b.createdAt)} · ${esc(b.status)}</small>${b.brand ? `<br><small class="fine">${esc(b.brand)}</small>` : ''}</div>
+        ${b.status === 'new' ? `<button class="btn btn-outline btn-sm" data-brief-cancel="${esc(b.id)}">Cancel</button>` : ''}</div>`).join('') : '<p class="fine">No briefs submitted yet.</p>';
+      $$('#briefList [data-brief-cancel]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Cancel this brief?')) return;
+        const r = await api('/api/client/briefs/' + b.dataset.briefCancel + '/cancel', { method: 'POST' });
+        if (r.ok) { toast('Brief cancelled'); loadBriefs(); }
+      }));
+    } catch (e) { toast(e.message); }
+  }
+  $('#briefForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#briefStatus'); st.textContent = 'Submitting…'; st.className = 'form-status';
+    const body = {
+      product: $('#bfProduct').value.trim(), brand: $('#bfBrand').value.trim(),
+      preset: $('#bfPreset').value, aspect: $('#bfAspect').value,
+      priority: $('#bfPriority').value, goals: $('#bfGoals').value.trim()
+    };
+    try {
+      const r = await api('/api/client/briefs', { method: 'POST', body: JSON.stringify(body) });
+      const out = await r.json();
+      if (!r.ok) { st.textContent = out.errors ? Object.values(out.errors).join(' ') : out.error; st.classList.add('bad'); return; }
+      e.target.reset(); st.textContent = 'Brief sent to the maison'; st.classList.add('ok');
+      toast('Brief submitted', 'ok'); loadBriefs();
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+
+  function loadProfile() {
+    $('#pfName').value = me.fullName || ''; $('#pfBrand').value = me.brand || '';
+    $('#pfPhone').value = me.phone || ''; $('#pfSite').value = me.website || '';
+  }
+  $('#profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#profileStatus'); st.textContent = 'Saving…'; st.className = 'form-status';
+    try {
+      const res = await api('/api/client/me', { method: 'PATCH', body: JSON.stringify({ fullName: $('#pfName').value, brand: $('#pfBrand').value, phone: $('#pfPhone').value, website: $('#pfSite').value }) });
+      if (!res.ok) { st.textContent = 'Save failed.'; st.classList.add('bad'); return; }
+      me.fullName = $('#pfName').value; me.brand = $('#pfBrand').value;
+      $('#whoami').textContent = me.brand;
+      st.textContent = 'Saved'; st.classList.add('ok');
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+
+  /* ----- legacy lookup ----- */
+  const STEPS = ['new', 'contacted', 'qualified', 'proposal', 'won'];
+  const LABELS = { new: 'Received', contacted: 'Contacted', qualified: 'Qualified', proposal: 'Proposal', won: 'Kickoff', lost: 'Closed' };
+  let lastLookup = null, lrSlot = null;
+  $('#legacyLink').addEventListener('click', (e) => { e.preventDefault(); $('#authPanel').style.display = 'none'; $('#lookupPanel').style.display = ''; });
+  $('#backToAuth').addEventListener('click', () => { $('#lookupPanel').style.display = 'none'; $('#authPanel').style.display = ''; });
+  $('#lookupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = $('#lookupStatus'); st.textContent = 'Looking up…'; st.className = 'form-status';
+    const id = $('#lId').value.trim(), email = $('#lEmail').value.trim();
+    try {
+      const res = await fetch(`/api/leads/lookup?id=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`);
+      const d = await res.json();
+      if (!res.ok) { st.textContent = d.error; st.classList.add('bad'); return; }
+      st.textContent = '';
+      lastLookup = { id, email };
+      $('#lookupResult').style.display = '';
+      $('#lrBrand').textContent = d.brand;
+      const pill = $('#lrStatus'); pill.textContent = LABELS[d.status] || d.status; pill.className = 'status-pill status-' + d.status;
+      const idx = STEPS.indexOf(d.status);
+      $('#lrTimeline').innerHTML = STEPS.map((s, i) => `<div class="t-step ${idx >= i && d.status !== 'lost' ? 'done' : ''}">${LABELS[s]}</div>`).join('');
+      $('#lrNext').textContent = d.nextSteps;
+      if (d.booking) {
+        $('#lrBooking').innerHTML = `<div class="booking-banner"><span class="bk-ico"><span class="ic" data-icon="calendar"></span></span><div><b>Salon reserved: ${fmtSlot(d.booking.slot)}</b><p class="fine">${d.booking.durationMin} min · ${esc(d.booking.id)}</p></div></div>`;
+        $('#lrSlots').style.display = 'none';
+      } else if (!['won', 'lost'].includes(d.status)) {
+        $('#lrBooking').innerHTML = '';
+        const sr = await fetch('/api/slots'); const sd = await sr.json();
+        lrSlot = null; $('#lrBook').disabled = true;
+        $('#lrSlotGrid').innerHTML = sd.slots.slice(0, 18).map((s) => `<button type="button" class="slot-btn" data-slot="${s.slot}">${fmtSlot(s.slot)}</button>`).join('');
+        $('#lrSlots').style.display = '';
+        $$('#lrSlotGrid .slot-btn').forEach((b) => b.addEventListener('click', () => {
+          $$('#lrSlotGrid .slot-btn').forEach((x) => x.classList.remove('selected'));
+          b.classList.add('selected'); lrSlot = b.dataset.slot; $('#lrBook').disabled = false;
+        }));
+      }
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  $('#lrBook').addEventListener('click', async () => {
+    if (!lastLookup || !lrSlot) return;
+    const st = $('#lrBookStatus'); st.textContent = 'Reserving…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadId: lastLookup.id, email: lastLookup.email, slot: lrSlot }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      st.textContent = ''; toast('Salon reserved', 'ok');
+      $('#lookupForm').dispatchEvent(new Event('submit'));
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+
+  /* ================= v6: realtime, notifications, password lifecycle ================= */
+  let liveConn = null, notifCache = [];
+  function startLive() {
+    if (liveConn) liveConn.close();
+    liveConn = V.live(() => token, {
+      onopen() { $('#salonLive').classList.remove('off'); },
+      onerror() { $('#salonLive').classList.add('off'); },
+      notification(n) { notifCache.unshift(n); renderNotifs(); V.toast(n.title, 'info'); },
+      message(m) { if (m.from === 'team') { setBadge('#bMsgs', (parseInt($('#bMsgs').textContent || '0', 10) + 1)); if ($('#view-messages').classList.contains('active')) loadMessages(); } },
+      project() { if ($('#view-projects').classList.contains('active')) loadProjects(); if ($('#view-overview').classList.contains('active')) loadOverview(); },
+      invoice() { if ($('#view-invoices').classList.contains('active')) loadInvoices(); loadOverview(); },
+      quote() { loadOverview(); if ($('#view-quotes').classList.contains('active')) loadQuotes(); },
+      brief() { if ($('#view-briefs').classList.contains('active')) loadBriefs(); },
+      'ai-job'() { if ($('#view-ai').classList.contains('active')) loadAiFilms(); }
+    });
+  }
+  async function loadNotifs() {
+    try { const d = await api('/api/client/notifications').then((r) => r.json()); notifCache = d.notifications || []; renderNotifs(); } catch {}
+  }
+  function renderNotifs() {
+    const unread = notifCache.filter((n) => !n.read).length;
+    const c = $('#bellCount'); c.style.display = unread ? '' : 'none'; c.textContent = unread;
+    $('#notifList').innerHTML = notifCache.length ? notifCache.slice(0, 40).map((n) => `
+      <div class="v-notif ${n.read ? '' : 'unread'}"><b>${esc(n.title)}</b><p>${esc(n.body || '')}</p><small class="fine">${V.timeAgo(n.at)} · ${esc(n.kind)}</small></div>`).join('') : V.empty('No notifications yet');
+  }
+  $('#bellBtn').addEventListener('click', () => { const p = $('#notifPanel'); p.style.display = p.style.display === 'none' ? '' : 'none'; if (p.style.display !== 'none') loadNotifs(); });
+  $('#notifReadAll').addEventListener('click', async () => { try { await api('/api/client/notifications/read', { method: 'POST', body: '{}' }); notifCache.forEach((n) => n.read = true); renderNotifs(); } catch (e) { toast(e.message); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#notifPanel') && !e.target.closest('#bellBtn')) $('#notifPanel').style.display = 'none'; });
+
+  /* password lifecycle */
+  function showAuthForm(which) {
+    $('#loginForm').style.display = which === 'login' ? 'grid' : 'none';
+    $('#registerForm').style.display = which === 'register' ? 'grid' : 'none';
+    $('#forgotForm').style.display = which === 'forgot' ? 'grid' : 'none';
+    $('#resetForm').style.display = which === 'reset' ? 'grid' : 'none';
+    $('#backToLogin').style.display = (which === 'forgot' || which === 'reset') ? '' : 'none';
+    $('#tabLogin').classList.toggle('active', which === 'login');
+    $('#tabRegister').classList.toggle('active', which === 'register');
+  }
+  $('#forgotLink').addEventListener('click', (e) => { e.preventDefault(); showAuthForm('forgot'); });
+  $('#backToLogin').addEventListener('click', (e) => { e.preventDefault(); showAuthForm('login'); });
+  $('#tabLogin').addEventListener('click', () => showAuthForm('login'));
+  $('#tabRegister').addEventListener('click', () => showAuthForm('register'));
+  $('#forgotForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const st = $('#forgotStatus'); st.textContent = 'Sending…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/client/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#fgEmail').value.trim() }) });
+      const out = await res.json();
+      st.textContent = out.message || 'Check your email.'; st.classList.add(res.ok ? 'ok' : 'bad');
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  let resetToken = null;
+  $('#resetForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const st = $('#resetStatus'); st.textContent = 'Updating…'; st.className = 'form-status';
+    try {
+      const res = await fetch('/api/client/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: resetToken, password: $('#rsPass').value }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      st.textContent = 'Password updated. Sign in below.'; st.classList.add('ok');
+      resetToken = null; history.replaceState(null, '', '/dashboard'); setTimeout(() => showAuthForm('login'), 1200);
+    } catch { st.textContent = 'Network error.'; st.classList.add('bad'); }
+  });
+  $('#passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const st = $('#passwordStatus'); st.textContent = 'Updating…'; st.className = 'form-status';
+    try {
+      const res = await api('/api/client/password', { method: 'POST', body: JSON.stringify({ current: $('#pwCurrent').value, next: $('#pwNext').value }) });
+      const out = await res.json();
+      if (!res.ok) { st.textContent = out.error; st.classList.add('bad'); return; }
+      st.textContent = 'Password updated'; st.classList.add('ok'); $('#pwCurrent').value = ''; $('#pwNext').value = '';
+    } catch (e2) { st.textContent = e2.message; st.classList.add('bad'); }
+  });
+
+  /* overview figures and film cards are interactive */
+  $('#salon').addEventListener('click', (e) => {
+    const k = e.target.closest('#ovKpis .kpi');
+    if (k) { switchView(['quotes', 'projects', 'invoices', 'messages'][[...k.parentElement.children].indexOf(k)]); return; }
+    const card = e.target.closest('.film-card');
+    if (card && !e.target.closest('a, button')) { const v = card.querySelector('video'); if (v) { v.paused ? v.play() : v.pause(); } }
+  });
+  $('#bellBtn').addEventListener('click', () => $('#bellBtn').setAttribute('aria-expanded', String($('#notifPanel').style.display !== 'none')));
+
+  /* ----- boot ----- */
+  ['#libSearch', '#chatInput'].forEach((s) => { const el = $(s); if (el) el.setAttribute('autocomplete', 'off'); });
+  const params = new URLSearchParams(location.search);
+  const hash = location.hash || '';
+  const resetMatch = hash.match(/reset=([\w]+)/);
+  const paidMatch = hash.match(/paid=([\w-]+)/);
+  if (resetMatch) {
+    resetToken = resetMatch[1];
+    $('#authPanel').style.display = ''; $('#lookupPanel').style.display = 'none';
+    showAuthForm('reset');
+  } else if (params.get('id') && params.get('email')) {
+    $('#authPanel').style.display = 'none'; $('#lookupPanel').style.display = '';
+    $('#lId').value = params.get('id'); $('#lEmail').value = params.get('email');
+    $('#lookupForm').dispatchEvent(new Event('submit'));
+  } else if (token) {
+    api('/api/client/me').then(async (r) => { if (r.ok) { enterSalon(await r.json()); if (paidMatch) { toast('Payment confirmed', 'ok'); loadInvoices(); loadOverview(); history.replaceState(null, '', '/dashboard'); } } else signOut(); }).catch(() => signOut());
+  }
+})();
+</script>
+</body>
+</html>

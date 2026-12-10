@@ -1,0 +1,20 @@
+{
+  "name": "veloura-maison",
+  "version": "1.0.0",
+  "description": "VELOURA — premium TikTok Shop creator video packages platform (marketing site + API + client dashboard + admin).",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/",
+    "seed": "node server/seed.js",
+    "seed:platform": "node server/seed-platform.js",
+    "seed:all": "node server/seed.js && node server/seed-platform.js && node server/seed-ai.js",
+    "seed:ai": "node server/seed-ai.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
