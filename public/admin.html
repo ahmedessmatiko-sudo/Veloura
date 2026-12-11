@@ -47,6 +47,8 @@
 .activity-item .a-kind { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); min-width: 92px; }
 .milestone-row { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; margin-top: 8px; }
 @media (max-width: 980px) { .desk-layout { grid-template-columns: 1fr; } .desk-nav { position: static; display: flex; overflow-x: auto; padding-bottom: 6px; } .desk-nav button { white-space: nowrap; width: auto; } .kpi-row { grid-template-columns: 1fr 1fr; } }
+.desk-nav { gap: 2px; } .desk-nav .nav-group { display: grid; gap: 2px; margin-top: 14px; } .desk-nav .nav-group-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; padding: 0 15px 6px; } .desk-nav button { padding: 10px 15px; border-color: transparent; background: transparent; } .workspace-heading .lede { margin: 6px 0 0; opacity: .7; }
+@media (max-width: 980px) { .desk-nav .nav-group { display: contents; } .desk-nav .nav-group-label { display: none; } }
 </style>
 <link rel="stylesheet" href="/css/workspace.css">
 </head>
@@ -86,36 +88,33 @@
     <div id="desk" style="display:none">
       <div class="desk-layout">
         <label class="workspace-menu">Navigate to<select id="workspaceMenu"><optgroup label="Studio"><option value="dashboard">Dashboard</option><option value="inbox">Inbox</option><option value="activity">Activity</option></optgroup><optgroup label="Production"><option value="briefs">Briefs</option><option value="projects">Projects</option><option value="studio">AI Studio</option><option value="library">Film library</option></optgroup><optgroup label="Commercial"><option value="requests">Quote requests</option><option value="quotes">Quotes</option><option value="invoices">Invoices</option><option value="leads">Leads</option><option value="clients">Clients</option><option value="bookings">Bookings</option></optgroup><optgroup label="Management"><option value="integrations">Integrations</option><option value="settings">Settings</option><option value="outbox">Outbox</option><option value="insights">Intelligence</option><option value="reports">Reports</option></optgroup></select></label>
-<aside class="desk-nav" id="deskNav">
-<div class="nav-group-label">Studio</div>
-<button data-view="dashboard" class="active"><span class="ic" data-icon="grid"></span> Dashboard</button>
+<aside class="desk-nav" id="deskNav" aria-label="Desk sections">
+<button data-view="dashboard" class="active"><span class="ic" data-icon="grid"></span> Today</button>
 <button data-view="inbox"><span class="ic" data-icon="message"></span> Inbox <span class="badge" id="bInbox" style="display:none"></span></button>
-<button data-view="activity"><span class="ic" data-icon="history"></span> Activity</button>
-<div class="nav-group-label">Production</div>
-<button data-view="briefs"><span class="ic" data-icon="brief"></span> Briefs <span class="badge" id="bBriefs" style="display:none"></span></button>
-<button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
-<button data-view="studio"><span class="ic" data-icon="video"></span> AI Studio <span class="badge" id="bStudio" style="display:none"></span></button>
-<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button>
-<div class="nav-group-label">Commercial</div>
+<div class="nav-group"><div class="nav-group-label">Pipeline</div><button data-view="leads"><span class="ic" data-icon="target"></span> Leads</button>
 <button data-view="requests"><span class="ic" data-icon="inbox"></span> Quote requests <span class="badge" id="bRequests" style="display:none"></span></button>
 <button data-view="quotes"><span class="ic" data-icon="file"></span> Quotes</button>
-<button data-view="invoices"><span class="ic" data-icon="receipt"></span> Invoices</button>
-<button data-view="leads"><span class="ic" data-icon="target"></span> Leads</button>
-<button data-view="clients"><span class="ic" data-icon="users"></span> Clients</button>
 <button data-view="bookings"><span class="ic" data-icon="calendar"></span> Bookings</button>
-<div class="nav-group-label">Management</div>
-<button data-view="integrations"><span class="ic" data-icon="plug"></span> Integrations</button>
-<button data-view="settings"><span class="ic" data-icon="settings"></span> Settings</button>
+<button data-view="clients"><span class="ic" data-icon="users"></span> Clients</button></div>
+<div class="nav-group"><div class="nav-group-label">Delivery</div><button data-view="briefs"><span class="ic" data-icon="brief"></span> Briefs <span class="badge" id="bBriefs" style="display:none"></span></button>
+<button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
+<button data-view="studio"><span class="ic" data-icon="video"></span> AI Studio <span class="badge" id="bStudio" style="display:none"></span></button>
+<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button></div>
+<div class="nav-group"><div class="nav-group-label">Finance</div><button data-view="invoices"><span class="ic" data-icon="receipt"></span> Invoices</button>
+<button data-view="reports"><span class="ic" data-icon="download"></span> Reports</button>
+<button data-view="insights"><span class="ic" data-icon="chart"></span> Intelligence</button></div>
+<div class="nav-group"><div class="nav-group-label">System</div><button data-view="integrations"><span class="ic" data-icon="plug"></span> Integrations</button>
 <button data-view="outbox"><span class="ic" data-icon="mail"></span> Outbox</button>
-<button data-view="insights"><span class="ic" data-icon="chart"></span> Intelligence</button>
-<button data-view="reports"><span class="ic" data-icon="download"></span> Reports</button></aside>
+<button data-view="activity"><span class="ic" data-icon="history"></span> Activity</button>
+<button data-view="settings"><span class="ic" data-icon="settings"></span> Settings</button></div>
+</aside>
         <div>
 
           <!-- dashboard -->
           <section class="view active" id="view-dashboard">
-            <header class="workspace-heading"><h1>Production desk</h1></header>
+            <header class="workspace-heading"><h1>Today</h1><p class="lede">What needs you now, then how the studio is doing.</p></header>
             <div class="operations-grid">
-              <section class="panel priority-panel"><h2>Needs attention</h2><div class="attention-list" id="dashAttention"></div></section>
+              <section class="panel priority-panel"><h2>Your queue</h2><div class="attention-list" id="dashAttention"></div></section>
               <section class="panel"><h2>Latest activity</h2><div id="dashActivity"></div></section>
             </div>
             <section class="metrics-block"><h2>Studio performance</h2><div class="kpi-wall"><div class="kpi-row" id="dashKpis"></div><div class="kpi-row" id="dashKpis2"></div></div></section>
