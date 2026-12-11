@@ -35,3 +35,12 @@ npm run seed:all
 ```bash
 npm test
 ```
+
+## Free AI engine (Colab / Kaggle)
+
+All AI runs on free open-source models. Open `notebooks/veloura-engine.ipynb` in Google Colab or Kaggle, choose a GPU runtime, add the secrets `VELOURA_URL` and `VELOURA_ENGINE_TOKEN`, then Run all. The notebook starts ComfyUI (LTX-Video / Wan 2.1) and Ollama (Qwen 2.5), opens Cloudflare tunnels and registers them with Veloura at `POST /api/ai/engines/register`.
+
+- Set `VELOURA_ENGINE_TOKEN` on the server to the same value.
+- Veloura must be reachable from the internet for the notebook to register (for a local install, run `cloudflared tunnel --url http://127.0.0.1:8081` and use that address as `VELOURA_URL`).
+- Free sessions end after about 12 hours; re-run the notebook and it reconnects itself. Demo mode covers the gaps.
+- Google Veo is kept as an opt-in paid premium engine (`GOOGLE_AI_API_KEY`). It is never chosen automatically.

@@ -10,7 +10,7 @@ const DEFAULTS = {
   supportEmail: 'concierge@veloura.maison',
   // ---- AI generation routing & local engines ----
   aiProviderPreference: 'auto', // auto (local-first) | local | cloud
-  aiDefaultProvider: '',        // force a provider id when set (e.g. 'comfyui', 'fal')
+  aiDefaultProvider: '',        // force a provider id when set (e.g. 'comfyui', 'veo')
   comfyuiEnabled: false,        // enable the local ComfyUI GPU engine
   comfyuiUrl: process.env.COMFYUI_URL || 'http://127.0.0.1:8188',
   comfyuiProfile: 'wan-quality', // wan-quality (Wan 2.1, 30 steps) | ltx-fast (LTX-Video distilled, 8 steps)
@@ -23,7 +23,9 @@ const DEFAULTS = {
   providerKeys: {},             // { providerId: apiKey }  (stored locally in data/settings.json)
   providerUrls: {},             // { providerId: baseUrl }
   providerModels: {},           // { providerId: modelId }
-  agnesSize: '1080P',           // Agnes 2.5 output tier: 720P | 1080P | 2K (Flash is always 720P)
+  engineToken: '',              // shared secret for notebook self-registration (env VELOURA_ENGINE_TOKEN wins)
+  engineHost: '',               // where the free engine runs: colab | kaggle | local
+  engineRegisteredAt: '',       // last time the notebook registered its tunnel URLs
   assistProvider: 'ollama',     // which LLM writes ad copy
   assistModel: ''               // empty = first discovered model
 };

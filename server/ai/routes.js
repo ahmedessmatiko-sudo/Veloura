@@ -5,7 +5,8 @@ import { llmProviders, providerKey, aiConfig, activeProviders, providerConfigure
 import { createJob, cancelJob, retryJob, engineStats, clientJobView, ensureWorker } from './engine.js';
 import { probeProvider, probeCached, peekHealth, invalidateHealth } from './providers.js';
 import { clientFromToken } from '../platform.js';
-import { getSettings } from '../settings.js';
+import { getSettings, patchSettings } from '../settings.js';
+import { timingSafeEqual } from 'node:crypto';
 
 const clean = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 
@@ -37,6 +38,26 @@ export async function handleAiRoutes(req, res, url, ctx) {
     }), true;
   }
 
+  // ---- engine self-registration (Colab / Kaggle notebook) ----
+  // The notebook posts its new public tunnel URLs on every start, so the desk never
+  // needs a manual URL paste. Guarded by VELOURA_ENGINE_TOKEN (shared secret).
+  if (method === 'POST' && p === '/api/ai/engines/register') {
+    const expected = process.env.VELOURA_ENGINE_TOKEN || getSettings().engineToken || '';
+    const given = String(req.headers['x-veloura-engine-token'] || '');
+    const ok = expected && given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!ok) return json(res, 401, { error: 'Invalid engine token' }), true;
+    const body = await readBody(req);
+    const isUrl = (u) => /^https?:\/\/[^\s]+$/.test(String(u || ''));
+    const patch = {};
+    if (isUrl(body.comfyuiUrl)) { patch.comfyuiUrl = clean(body.comfyuiUrl, 300).replace(/\/+$/, ''); patch.comfyuiEnabled = true; patch.comfyuiProfile = body.profile === 'wan-quality' ? 'wan-quality' : 'ltx-fast'; }
+    if (isUrl(body.llmUrl)) { patch.providerUrls = { ...(getSettings().providerUrls || {}), ollama: clean(body.llmUrl, 300).replace(/\/+$/, '') }; patch.assistProvider = 'ollama'; if (body.llmModel) patch.assistModel = clean(body.llmModel, 120); }
+    if (!Object.keys(patch).length) return json(res, 400, { error: 'Send comfyuiUrl and/or llmUrl' }), true;
+    patch.engineHost = clean(body.host || 'notebook', 40); patch.engineRegisteredAt = new Date().toISOString();
+    await patchSettings(patch);
+    invalidateHealth();
+    return json(res, 200, { ok: true, registered: Object.keys(patch) }), true;
+  }
+
   // ================= ADMIN =================
   if (p.startsWith('/api/ai/admin/')) {
     if (!adminSession) return json(res, 401, { error: 'Authentication required' }), true;
@@ -57,18 +78,15 @@ export async function handleAiRoutes(req, res, url, ctx) {
       // Health is served from cache instantly; probes refresh in the background
       // so this page never blocks on a dead tunnel or a slow models list.
       const health = {};
-      for (const id of ['comfyui', 'mpt', 'agnes', 'alibaba', 'gemini', 'veo', 'fal']) {
+      for (const id of ['comfyui', 'mpt', 'veo']) {
         if (!providerConfigured(id)) continue;
         const cached = peekHealth(id);
         if (cached) health[id] = cached;
         probeCached(id).catch(() => {});
       }
       const notices = [];
-      if (/token-plan/i.test(providerUrl('alibaba')) && s.providerModels?.alibaba && !['happyhorse-1.1-t2v', 'happyhorse-1.1-i2v', 'happyhorse-1.1-r2v', 'wan3.0-video', 'happywan'].includes(s.providerModels.alibaba)) {
-        notices.push({ provider: 'alibaba', level: 'warn', text: `Stored model “${s.providerModels.alibaba}” is not a Token-Plan model — effective model is ${providerModel('alibaba')}. Classic wan2.x IDs need a pay-as-you-go DashScope key.` });
-      }
       if (health.comfyui && !health.comfyui.ok) notices.push({ provider: 'comfyui', level: 'bad', text: 'ComfyUI session unreachable (tunnel may have ended). Start the Kaggle notebook again and paste the new URL, or disable it — automatic routing now skips it.' });
-      if (providerConfigured('gemini')) notices.push({ provider: 'gemini', level: 'warn', text: 'Gemini Omni requires a paid billing tier — free-tier keys return “limit: 0 requests/day”. The key itself is valid.' });
+      if (providerConfigured('veo')) notices.push({ provider: 'veo', level: 'warn', text: 'Veo is the paid premium engine. It is never picked automatically; choose it per job.' });
       for (const [id, h] of Object.entries(health)) if (active[id]) active[id].health = h;
       return json(res, 200, {
         providers: aiConfig.providers,

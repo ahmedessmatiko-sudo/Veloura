@@ -82,20 +82,12 @@ export async function listVideoModels(id) {
   if (!reg) return { ok: false, models: [], detail: 'Unknown video provider' };
   let live = [];
   try {
-    if (id === 'alibaba') {
-      // Token-Plan / DashScope share the compatible-mode model list on the same origin.
-      const base = providerUrl('alibaba-llm', 'llm');
-      const r = await fetchRetry(base + '/models', { headers: authHeaders('alibaba-llm') }, 2);
-      if (r.ok) {
-        const d = await r.json().catch(() => ({}));
-        live = (d.data || []).map((m) => m.id).filter((x) => /wan|happyhorse|happywan|video/i.test(x));
-      }
-    } else if (id === 'gemini' || id === 'veo') {
+    if (id === 'veo') {
       const r = await fetchRetry(providerUrl('veo') + '/models', { headers: { 'x-goog-api-key': providerKey(id) } }, 2);
       if (r.ok) {
         const d = await r.json().catch(() => ({}));
         const names = (d.models || []).map((m) => String(m.name || '').replace('models/', ''));
-        live = names.filter((x) => id === 'gemini' ? /omni/i.test(x) : /veo/i.test(x));
+        live = names.filter((x) => /veo/i.test(x));
       }
     }
   } catch { /* registry fallback below */ }

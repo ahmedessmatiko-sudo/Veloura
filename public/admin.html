@@ -1109,7 +1109,7 @@ $('#gPreset').innerHTML = aiMeta.presets.map((p) => `<option value="${p.id}">${e
       const live = Object.values(aiMeta.providers).filter((p) => p.live && p.id !== 'demo');
       $('#aiProviderNote').textContent = live.length
         ? 'Live providers: ' + live.map((p) => p.label).join(', ')
-        : 'Demo renderer active (Veloura Render Lab). Set RUNWAY_API_KEY, KLING_API_KEY, GOOGLE_AI_API_KEY, LUMA_API_KEY or REPLICATE_API_TOKEN to enable live generation — adapters switch automatically.';
+        : 'Demo renderer active (Veloura Render Lab). Start the free engine notebook (notebooks/veloura-engine.ipynb) on Colab or Kaggle; it connects itself and live generation switches on automatically.';
       const s = await api('/api/ai/admin/stats').then((r) => r.json());
       $('#aiKpis').innerHTML = `
         <div class="kpi"><b>${s.delivered}</b><span>Films delivered</span></div>
