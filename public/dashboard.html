@@ -51,6 +51,8 @@
 .bar-row .bar i { display: block; height: 100%; background: var(--orange); border-radius: 6px; }
 .view { display: none; } .view.active { display: block; animation: panelIn .4s var(--ease-out); }
 @media (max-width: 900px) { .salon-layout { grid-template-columns: 1fr; } .salon-nav { position: static; display: flex; overflow-x: auto; padding-bottom: 6px; } .salon-nav button { white-space: nowrap; width: auto; } .kpi-row { grid-template-columns: 1fr 1fr; } }
+.salon-nav { gap: 2px; } .salon-nav .nav-group { display: grid; gap: 2px; margin-top: 14px; } .salon-nav > button[data-view="messages"] { margin-top: 14px; } .salon-nav .nav-group-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; padding: 0 15px 6px; } .salon-nav button { border-color: transparent; background: transparent; }
+@media (max-width: 980px) { .salon-nav .nav-group { display: contents; } .salon-nav .nav-group-label { display: none; } }
 </style>
 <link rel="stylesheet" href="/css/workspace.css">
 </head>
@@ -152,21 +154,19 @@
     <div id="salon" style="display:none">
       <div class="salon-layout">
         <label class="workspace-menu">Navigate to<select id="workspaceMenu"><optgroup label="My workspace"><option value="overview">Overview</option><option value="messages">Messages</option></optgroup><optgroup label="Production"><option value="projects">Projects</option><option value="briefs">Briefs</option><option value="ai">AI Films</option><option value="library">Film library</option></optgroup><optgroup label="Account"><option value="quotes">Quotes</option><option value="invoices">Invoices</option><option value="bookings">Bookings</option><option value="insights">Insights</option><option value="profile">Profile</option></optgroup></select></label>
-<aside class="salon-nav" id="salonNav">
-<div class="nav-group-label">My workspace</div>
-<button data-view="overview" class="active"><span class="ic" data-icon="grid"></span> Overview</button>
-<button data-view="messages"><span class="ic" data-icon="message"></span> Messages <span class="badge" id="bMsgs" style="display:none"></span></button>
-<div class="nav-group-label">Production</div>
-<button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
+<aside class="salon-nav" id="salonNav" aria-label="Workspace sections">
+<button data-view="overview" class="active"><span class="ic" data-icon="grid"></span> Home</button>
+<div class="nav-group"><div class="nav-group-label">Projects</div><button data-view="projects"><span class="ic" data-icon="film"></span> Projects</button>
 <button data-view="briefs"><span class="ic" data-icon="brief"></span> Briefs <span class="badge" id="bBriefs" style="display:none"></span></button>
-<button data-view="ai"><span class="ic" data-icon="video"></span> AI Films</button>
-<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button>
-<div class="nav-group-label">Account</div>
-<button data-view="quotes"><span class="ic" data-icon="file"></span> Quotes <span class="badge" id="bQuotes" style="display:none"></span></button>
+<button data-view="library"><span class="ic" data-icon="play"></span> Film library</button></div>
+<div class="nav-group"><div class="nav-group-label">Create</div><button data-view="ai"><span class="ic" data-icon="video"></span> Create with AI</button></div>
+<div class="nav-group"><div class="nav-group-label">Billing</div><button data-view="quotes"><span class="ic" data-icon="file"></span> Quotes <span class="badge" id="bQuotes" style="display:none"></span></button>
 <button data-view="invoices"><span class="ic" data-icon="receipt"></span> Invoices <span class="badge" id="bInvoices" style="display:none"></span></button>
-<button data-view="bookings"><span class="ic" data-icon="calendar"></span> Bookings</button>
-<button data-view="insights"><span class="ic" data-icon="chart"></span> Insights</button>
-<button data-view="profile"><span class="ic" data-icon="user"></span> Profile</button></aside>
+<button data-view="bookings"><span class="ic" data-icon="calendar"></span> Bookings</button></div>
+<button data-view="messages"><span class="ic" data-icon="message"></span> Messages <span class="badge" id="bMsgs" style="display:none"></span></button>
+<div class="nav-group nav-account"><div class="nav-group-label">Account</div><button data-view="insights"><span class="ic" data-icon="chart"></span> Insights</button>
+<button data-view="profile"><span class="ic" data-icon="user"></span> Profile</button></div>
+</aside>
         <div>
           <!-- overview -->
           <section class="view active" id="view-overview">
