@@ -16,15 +16,7 @@ import { persistAsset } from './media.js';
 // instead of being rejected by the provider with a 400 after queueing.
 export const ENGINE_LIMITS = {
   veo: { durations: [4, 6, 8], ratios: ['16:9', '9:16'] },
-  agnes: { min: 4, max: 12, ratios: ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'], fallbackRatio: { '4:5': '3:4' } },
-  gemini: { min: 3, max: 10, ratios: ['16:9', '9:16'] },
-  alibaba: { min: 3, max: 15 },
   comfyui: { min: 1, max: 10 },
-  fal: { min: 5, max: 10 },
-  runway: { durations: [5, 10] },
-  kling: { durations: [5, 10] },
-  luma: { durations: [5, 9] },
-  replicate: { min: 5, max: 6 }
 };
 
 export function normalizeForEngine(providerId, brief) {
@@ -85,9 +77,10 @@ export function validateBrief(body) {
 
 /* ---------------- routing: health-aware, with failover ---------------- */
 const ROUTE_ORDER = {
-  auto: ['comfyui', 'mpt', 'agnes', 'fal', 'alibaba', 'gemini', 'runway', 'kling', 'veo', 'luma', 'replicate'],
-  local: ['comfyui', 'mpt', 'agnes', 'fal', 'alibaba', 'gemini', 'runway', 'kling', 'veo', 'luma', 'replicate'],
-  cloud: ['agnes', 'fal', 'alibaba', 'gemini', 'runway', 'kling', 'veo', 'luma', 'replicate', 'comfyui', 'mpt']
+  // Automatic routing uses free open-source engines only. Premium Veo is opt-in per job.
+  auto: ['comfyui', 'mpt'],
+  local: ['comfyui', 'mpt'],
+  cloud: ['comfyui', 'mpt']
 };
 const NON_RETRIABLE = /401|403|404|InvalidApiKey|rate limit|quota|not listed|rejected workflow/i;
 

@@ -37,7 +37,7 @@ test('integrations endpoint reports email, payments, ai and realtime', async () 
   assert.ok(body.email && body.payments && body.ai && body.realtime);
   assert.equal(body.email.live, false); // no provider key in tests → demo outbox
   assert.equal(body.payments.provider, 'stripe');
-  assert.ok(body.ai.providers.comfyui && body.ai.providers.mpt && body.ai.providers.fal);
+  assert.ok(body.ai.providers.comfyui && body.ai.providers.mpt && body.ai.providers.veo);
 });
 
 test('AI setup guide exposes local + cloud engines and routing', async () => {
@@ -45,7 +45,7 @@ test('AI setup guide exposes local + cloud engines and routing', async () => {
   assert.equal(status, 200);
   assert.ok(body.providers.comfyui.setup.steps.length >= 3);
   assert.ok(body.providers.mpt.setup.steps.length >= 3);
-  assert.ok(body.falModels.length >= 5);
+  assert.ok(Array.isArray(body.falModels));
   assert.equal(body.routing.aiProviderPreference, 'auto');
 });
 
@@ -173,22 +173,12 @@ test('client sessions persist across a simulated reload (store-backed)', async (
 });
 
 // ---- v6.5 endpoint reconfiguration ----
-test('providerUrl normalizes Alibaba video to origin and LLM to compatible-mode', async () => {
-  const { providerUrl, resolveVideoModel, providerModel, providerEndpoint } = await import('../server/ai/config.js');
+test('providerUrl trims ComfyUI tunnel URLs', async () => {
+  const { providerUrl } = await import('../server/ai/config.js');
   const { patchSettings } = await import('../server/settings.js');
-  await patchSettings({ providerUrls: { alibaba: 'https://token-plan.maas.qwencloudapi.com/compatible-mode/v1', 'alibaba-llm': 'https://token-plan.maas.qwencloudapi.com' }, providerModels: { alibaba: 'wan2.6-t2v' } });
-  assert.equal(providerUrl('alibaba'), 'https://token-plan.maas.qwencloudapi.com');
-  assert.equal(providerUrl('alibaba-llm', 'llm'), 'https://token-plan.maas.qwencloudapi.com/compatible-mode/v1');
-  assert.equal(providerEndpoint('alibaba'), 'https://token-plan.maas.qwencloudapi.com/api/v1/services/aigc/video-generation/video-synthesis');
-  // classic wan2.x IDs can't run on a Token-Plan origin — effective model falls back
-  assert.equal(providerModel('alibaba'), 'happyhorse-1.1-t2v');
-  assert.equal(resolveVideoModel('alibaba', ''), 'happyhorse-1.1-t2v');
-  assert.equal(resolveVideoModel('alibaba', 'happywan'), 'happywan');
-  // on a pay-as-you-go origin the classic choice is honored
-  await patchSettings({ providerUrls: { alibaba: 'https://dashscope.aliyuncs.com' }, providerModels: { alibaba: 'wan2.6-t2v' } });
-  assert.equal(resolveVideoModel('alibaba', ''), 'wan2.6-t2v');
-  // tidy up for later tests that share settings
-  await patchSettings({ providerUrls: { alibaba: '', 'alibaba-llm': '' }, providerModels: { alibaba: '' } });
+  await patchSettings({ providerUrls: { comfyui: 'https://x.trycloudflare.com///' } });
+  assert.equal(providerUrl('comfyui'), 'https://x.trycloudflare.com');
+  await patchSettings({ providerUrls: { comfyui: '' } });
 });
 
 test('admin can edit a due invoice (label, amount, due date)', async () => {

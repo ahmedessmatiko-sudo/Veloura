@@ -69,59 +69,40 @@ const j = (p, opts) => fetch(base + p, opts).then(async (r) => ({ status: r.stat
 const post = (p, data, headers = {}) => j(p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(data) });
 const auth = (t) => ({ Authorization: 'Bearer ' + t });
 
-test('normalizeForEngine clamps to real engine limits', () => {
+test('normalizeForEngine clamps premium Veo to its real limits', () => {
   assert.deepEqual(normalizeForEngine('veo', { durationSec: 30, aspect: 'tiktok' }).durationSec, 8);
   assert.equal(normalizeForEngine('veo', { durationSec: 5, aspect: 'square' }).ratio, '9:16');
-  const a = normalizeForEngine('agnes', { durationSec: 60, aspect: 'feed' });
-  assert.equal(a.durationSec, 12); assert.equal(a.ratio, '3:4'); assert.equal(a.notes.length, 2);
-  assert.equal(normalizeForEngine('agnes', { durationSec: 2, aspect: 'tiktok' }).durationSec, 4);
-  assert.equal(normalizeForEngine('alibaba', { durationSec: 10, aspect: 'tiktok' }).notes.length, 0);
 });
 
-test('Agnes engine appears in setup with resolved endpoint', async () => {
+test('setup lists only free engines plus premium Veo', async () => {
   const { body } = await j('/api/ai/admin/setup', { headers: auth(adminToken) });
-  assert.ok(body.providers.agnes);
-  assert.match(body.active.agnes.endpoint, /apihub\.agnes-ai\.com\/v1\/videos/);
-  assert.equal(body.active.agnes.live, false); // no key yet
+  assert.deepEqual(Object.keys(body.providers).sort(), ['comfyui', 'demo', 'mpt', 'veo']);
+  assert.equal(body.providers.veo.premium, true);
+  for (const paid of ['gmi', 'openai', 'alibaba-llm']) assert.ok(!body.llm[paid], paid + ' should be gone');
 });
 
-test('Agnes job: documented request shape, polls with model_name, render stored locally', async () => {
-  const mockBase = `http://127.0.0.1:${mock.address().port}`;
-  await patchSettings({ providerKeys: { agnes: 'agnes-test-key' }, providerUrls: { agnes: mockBase + '/v1' }, providerModels: { agnes: 'agnes-video-2.5-flash' } });
-  const probe = await post('/api/ai/admin/test', { provider: 'agnes' }, auth(adminToken));
-  assert.equal(probe.body.ok, true, probe.body.detail);
+test('automatic routing never picks premium Veo, even with a key', async () => {
+  await patchSettings({ providerKeys: { veo: 'test-key' }, aiDefaultProvider: '' });
+  const { pickProviderAsync } = await import('../server/ai/engine.js');
+  const out = await pickProviderAsync('');
+  assert.notEqual(out.providerId, 'veo');
+  await patchSettings({ providerKeys: {} });
+});
 
-  const created = await post('/api/ai/admin/jobs', { product: 'Glow Serum', provider: 'agnes', aspect: 'tiktok', durationSec: 30 }, auth(adminToken));
-  assert.equal(created.status, 201);
-  assert.equal(created.body.engine.durationSec, 12);
-  assert.ok(created.body.warnings.some((w) => /30s → 12s/.test(w)));
-
-  let job;
-  for (let i = 0; i < 60; i++) {
-    await new Promise((r) => setTimeout(r, 250));
-    job = (await j('/api/ai/admin/jobs/' + created.body.id, { headers: auth(adminToken) })).body;
-    if (['delivered', 'failed', 'qc_failed'].includes(job.status)) break;
-  }
-  // request matches the Agnes 2.5 Flash contract
-  assert.equal(seen.create.model, 'agnes-video-2.5-flash');
-  assert.equal(seen.create.mode, 'text');
-  assert.equal(seen.create.size, '720P');
-  assert.equal(seen.create.seconds, '12');
-  assert.equal(seen.create.aspect_ratio, '9:16');
-  assert.ok(!('width' in seen.create) && !('num_frames' in seen.create));
-  assert.ok(seen.polls.some((q) => q.video_id === 'video_1' && q.model_name === 'agnes-video-2.5-flash'));
-
-  if (job.status === 'delivered') {
-    assert.match(job.videoUrl, /^\/generated\/.+\.mp4$/);
-    const file = path.join(gen, path.basename(job.videoUrl));
-    assert.equal(fs.readFileSync(file, 'utf8'), 'FAKE-MP4-BYTES');
-    // deleting the job removes its stored render
-    const del = await j('/api/ai/admin/jobs/' + job.id, { method: 'DELETE', headers: auth(adminToken) });
-    assert.equal(del.status, 200);
-    assert.equal(fs.existsSync(file), false);
-  } else {
-    assert.equal(job.status, 'qc_failed', 'only the simulated QC gate may reject the render: ' + job.error);
-  }
+test('notebook self-registration needs the engine token and wires ComfyUI + Ollama', async () => {
+  process.env.VELOURA_ENGINE_TOKEN = 'engine-secret-123';
+  const bad = await post('/api/ai/engines/register', { comfyuiUrl: 'https://a.trycloudflare.com' }, { 'X-Veloura-Engine-Token': 'nope' });
+  assert.equal(bad.status, 401);
+  const ok = await post('/api/ai/engines/register', { comfyuiUrl: 'https://a.trycloudflare.com/', llmUrl: 'https://b.trycloudflare.com', llmModel: 'qwen2.5:7b', host: 'kaggle' }, { 'X-Veloura-Engine-Token': 'engine-secret-123' });
+  assert.equal(ok.status, 200);
+  const { getSettings } = await import('../server/settings.js');
+  const s = getSettings();
+  assert.equal(s.comfyuiUrl, 'https://a.trycloudflare.com');
+  assert.equal(s.comfyuiEnabled, true);
+  assert.equal(s.providerUrls.ollama, 'https://b.trycloudflare.com');
+  assert.equal(s.assistProvider, 'ollama');
+  assert.equal(s.engineHost, 'kaggle');
+  await patchSettings({ comfyuiEnabled: false });
 });
 
 test('clients cannot force a provider/model', async () => {
